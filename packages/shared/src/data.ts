@@ -22,7 +22,7 @@ export const stats = [
 export const experiences = [
   {
     role: "Associate MERN Stack Developer",
-    company: "KIAQ",
+    company: "Kiaq Technologies Pvt Ltd",
     period: "Current role / 1 year",
     place: "Full-time",
     points: [
