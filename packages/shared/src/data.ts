@@ -168,7 +168,7 @@ export const projects = [
 ];
 
 export const skills: Record<string, string[]> = {
-  "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "HTML5", "CSS3"],
+  "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "Rust", "HTML5", "CSS3"],
   "Architecture & Engineering": ["API design", "Layered architecture", "Request validation", "Data modelling", "Monorepos", "Git workflow", "Pull requests"],
   Security: ["Authentication", "Role-based access", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging", "Secure cookies"],
   "Frontend & Testing": ["React", "TypeScript", "Vite", "Redux Toolkit Query", "React Router", "Tailwind CSS", "Design tokens", "Responsive design", "Postman", "Swagger", "Unit test reporting"],
