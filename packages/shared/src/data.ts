@@ -25,10 +25,10 @@ export const experiences = [
     company: "Kiaq Technologies Pvt Ltd",
     period: "Current role / 1 year",
     place: "Full-time",
-    points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based React, TypeScript and RTK Query front end with a layered Node.js and Express back end (route, controller, service, repository, validation), JWT and OAuth authentication, database indexing and query optimisation for a role-based business directory.",
+    points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based React, TypeScript and RTK Query front end with a layered Node.js and Express back end (route, controller, service, repository, validation) across gateway, auth and directory microservices, JWT and OAuth authentication, database indexing and query optimisation for a role-based business directory.",
       "Built the admin approval workflow and 4 public REST APIs (Swagger-documented, validated filters, approved listings only, so unvetted businesses never reach the public); delivered Favorites, Reviews, Enquiries, dashboards and admin plan management with role-based route guards.",
       "Designed UI/UX for the subscription screens and integrated Razorpay payments; built responsive layouts from small mobiles to 4K displays.",
-      "Verified beyond \"looks right\": 63 of 63 Postman requests passing, Swagger checks, unit tests, slow-network and cross-device checks; fixed 6 TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Delivered and reported work 20-30% ahead of deadline. Team of 5 on GitHub PRs, Docker Compose, Jira.",
+      "Verified beyond \"looks right\": 63 of 63 Postman requests passing, Swagger checks, unit tests, slow-network and cross-device checks; debugged and fixed 6 TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Delivered and reported work 20-30% ahead of deadline. Team of 5 on GitHub PRs, Docker Compose, Jira.",
     ],
   },
   {
@@ -40,7 +40,7 @@ export const experiences = [
       "Finance app: 10+ report types (CSV and PDF), 6 role levels and audit logging; secured with session cookies, hashed passwords, rate limiting, CSRF checks and parameterised SQL; integration-tested on an isolated schema.",
       "Automated 15-page quotation and 2-page GST invoice PDFs; built Three.js 3D product explorers (exploded views, fitment tools) with a Zod-validated quote form.",
       "Used AI-assisted development to speed delivery, with integration tests and manual security review on all generated code.",
-      "Optimised performance with caching, bundle size reduction, Core Web Vitals tuning, load testing and asynchronous processing; delivered the project 20-30% ahead of deadline.",
+      "Designed modular, microservice-style services and debugged production issues; optimised performance with caching, bundle size reduction, Core Web Vitals tuning, load testing and asynchronous processing; delivered the project 20-30% ahead of deadline.",
     ],
   },
   {
@@ -165,7 +165,7 @@ export const projects = [
 
 export const skills: Record<string, string[]> = {
   "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "HTML5", "CSS3"],
-  "Architecture & Engineering": ["API design", "Layered architecture", "Request validation", "Data modelling", "Database indexing", "Query optimisation", "Modular architecture", "Edge-case handling", "Monorepos", "Git workflow", "Pull requests", "Code review"],
+  "Architecture & Engineering": ["API design", "Microservices", "Layered architecture", "Request validation", "Data modelling", "Database indexing", "Query optimisation", "Modular architecture", "Edge-case handling", "Monorepos", "Git workflow", "Pull requests", "Code review", "Production debugging"],
   Security: ["JWT and OAuth", "Authentication", "Role-based access", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging", "Secure cookies"],
   "Frontend & Testing": ["React", "TypeScript", "Vite", "Redux Toolkit Query", "React Router", "Tailwind CSS", "Design tokens", "Responsive design", "Postman", "Swagger", "Unit test reporting"],
   "Web, 3D & Cloud": ["Next.js", "TypeScript", "Rust", "Tailwind CSS", "Three.js", "GSAP", "Motion", "Docker", "Vercel", "Render", "PostgreSQL"],
