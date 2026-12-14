@@ -27,7 +27,7 @@ export const experiences = [
     place: "Full-time",
     points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based micro frontend (React, TypeScript, RTK Query) with a layered Node.js and Express back end (route, controller, service, repository, validation) across gateway, auth and directory microservices, JWT and OAuth authentication, database indexing and query optimisation for a role-based business directory.",
       "Built the admin approval workflow and 4 public REST APIs (Swagger-documented, validated filters, approved listings only, so unvetted businesses never reach the public); delivered Favorites, Reviews, Enquiries, dashboards and admin plan management with role-based route guards.",
-      "Designed UI/UX for the subscription screens and integrated Razorpay payments; built responsive layouts from small mobiles to 4K displays.",
+      "Designed and built the subscription module end to end: UI/UX screens as a micro frontend and the backing microservice, with Razorpay payment integration; responsive from small mobiles to 4K displays.",
       "Verified beyond \"looks right\": 63 of 63 Postman requests passing, Swagger checks, unit tests, slow-network and cross-device checks; debugged and fixed 6 TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Delivered and reported work 20-30% ahead of deadline. Team of 5 on GitHub PRs, Docker Compose, Jira.",
     ],
   },
