@@ -164,15 +164,14 @@ export const projects = [
 ];
 
 export const skills: Record<string, string[]> = {
-  "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "HTML5", "CSS3"],
-  "Architecture & Engineering": ["API design", "Microservices", "Layered architecture", "Request validation", "Data modelling", "Database indexing", "Query optimisation", "Modular architecture", "Edge-case handling", "Monorepos", "Git workflow", "Pull requests", "Code review", "Production debugging"],
-  Security: ["JWT and OAuth", "Authentication", "Role-based access", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging", "Secure cookies"],
-  "Frontend & Testing": ["React", "TypeScript", "Vite", "Redux Toolkit Query", "React Router", "Tailwind CSS", "Design tokens", "Responsive design", "Postman", "Swagger", "Unit test reporting"],
-  "Web, 3D & Cloud": ["Next.js", "TypeScript", "Rust", "Tailwind CSS", "Three.js", "GSAP", "Motion", "Docker", "Vercel", "Render", "PostgreSQL"],
-  "Data Analytics & BI": ["SQL", "Python", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Data Modeling", "ETL"],
-  "ML & Libraries": ["Pandas", "NumPy", "Matplotlib", "Seaborn", "Scikit-learn", "TensorFlow", "XGBoost"],
-  Databases: ["MongoDB", "PostgreSQL", "MySQL", "SQL Server"],
-  Tools: ["Git", "GitHub", "Jira", "Docker Compose", "Jupyter", "VS Code", "Java (beginner)"],
+  "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "Next.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "HTML5", "CSS3"],
+  "Architecture": ["API design", "Microservices", "Layered architecture", "Data modelling", "Indexing and query optimisation", "Monorepos"],
+  "Security": ["RBAC", "Authentication (JWT, OAuth, sessions)", "Validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging"],
+  "Frontend & UX": ["Redux Toolkit Query", "React Router", "Tailwind CSS", "Vite", "Design tokens", "Responsive design", "GSAP", "Motion"],
+  "Performance": ["Caching", "Core Web Vitals", "Bundle size", "Load testing", "Asynchronous processing"],
+  "Testing & Practice": ["Postman", "Unit and integration testing", "Code review", "Debugging", "Edge-case handling", "AI-assisted development"],
+  "Cloud & Tools": ["Docker", "Razorpay", "Vercel", "Render", "Three.js", "Rust", "PostgreSQL", "Git", "GitHub", "Jira"],
+  "Data & BI": ["SQL", "Python", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "XGBoost", "MySQL"],
 };
 
 export const certifications = [
