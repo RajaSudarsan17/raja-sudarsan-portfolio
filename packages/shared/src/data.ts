@@ -25,10 +25,10 @@ export const experiences = [
     company: "Kiaq Technologies Pvt Ltd",
     period: "Current role / 1 year",
     place: "Full-time",
-    points: [      "Architected a feature-based React, TypeScript and RTK Query front end and a layered Node.js and Express back end (route, controller, service, repository, validation) for a role-based business directory, starting from the core problem: approved-only listing discovery.",
-      "Built the admin approval workflow and 4 public REST APIs (Swagger-documented, validated filters, approved listings only, an ethical data-exposure call); delivered Favorites, Reviews, Enquiries, dashboards and admin plan management with role-based route guards.",
+    points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based React, TypeScript and RTK Query front end with a layered Node.js and Express back end (route, controller, service, repository, validation) for a role-based business directory.",
+      "Built the admin approval workflow and 4 public REST APIs (Swagger-documented, validated filters, approved listings only, so unvetted businesses never reach the public); delivered Favorites, Reviews, Enquiries, dashboards and admin plan management with role-based route guards.",
       "Designed UI/UX for the subscription screens and integrated Razorpay payments; built responsive layouts from small mobiles to 4K displays.",
-      "Verified beyond \"looks right\": 63 of 63 Postman requests passing, Swagger checks, unit tests, slow-network and cross-device checks; fixed 6 TypeScript build errors and an unreachable retry state, and contained a pending-listing exposure with a front-end filter. Team of 5 on GitHub PRs, Docker Compose, Jira.",
+      "Verified beyond \"looks right\": 63 of 63 Postman requests passing, Swagger checks, unit tests, slow-network and cross-device checks; fixed 6 TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Team of 5 on GitHub PRs, Docker Compose, Jira.",
     ],
   },
   {
