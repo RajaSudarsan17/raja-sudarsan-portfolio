@@ -9,7 +9,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/raja-sudarsan-75873a257",
   resume: "/Raja_Sudarsan_Resume.pdf",
   summary:
-    "Associate MERN Stack Developer at KIAQ with 1 year of professional experience on client projects. On a role-based business-directory platform I built the merchant, review, enquiry and favorites pages, the admin approval workflow and four documented public APIs with React, TypeScript, Node.js, Express and MongoDB, and verified the API with a 63-request test collection. I also built 3D product websites with Next.js and Three.js, and an internal finance app for the manufacturing sector. A B.Tech in Information Technology (2026), data skills (SQL, Python, Power BI, Tableau) and an IEEE paper on explainable retail AI round it out.",
+    "Associate MERN Stack Developer at KIAQ with 1 year of professional experience on client projects. On a role-based business-directory platform I built the merchant, review, enquiry and favorites pages, the admin approval workflow and four documented public APIs with React, TypeScript, Node.js, Express and MongoDB, and verified the API with a Postman test collection. I also built 3D product websites with Next.js and Three.js, and an internal finance app for the manufacturing sector. A B.Tech in Information Technology (2026), data skills (SQL, Python, Power BI, Tableau) and an IEEE paper on explainable retail AI round it out.",
 };
 
 export const stats = [
@@ -28,7 +28,7 @@ export const experiences = [
     points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based micro frontend (React, TypeScript, RTK Query) with a layered Node.js and Express back end (route, controller, service, repository, validation) across gateway, auth and directory microservices, JWT and OAuth authentication, database indexing and query optimisation for a role-based business directory.",
       "Built the admin approval workflow and 4 public REST APIs (Swagger-documented, validated filters, approved listings only, so unvetted businesses never reach the public); delivered Favorites, Reviews, Enquiries, dashboards and admin plan management with role-based route guards.",
       "Designed and built the subscription module end to end: UI/UX screens as a micro frontend and the backing microservice, with Razorpay payment integration; responsive from small mobiles to 4K displays.",
-      "Verified beyond \"looks right\": 63 of 63 Postman requests passing, Swagger checks, unit tests, slow-network and cross-device checks; debugged and fixed 6 TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Delivered and reported work 20-30% ahead of deadline. Team of 5 on GitHub PRs, Docker Compose, Jira.",
+      "Verified beyond \"looks right\": a Postman API test collection fully passing, Swagger checks, unit tests, slow-network and cross-device checks; debugged and fixed TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Delivered and reported work 20-30% ahead of deadline. Team of 5 on GitHub PRs, Docker Compose, Jira.",
     ],
   },
   {
