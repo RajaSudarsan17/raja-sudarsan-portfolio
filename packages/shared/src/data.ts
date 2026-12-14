@@ -39,8 +39,8 @@ export const experiences = [
     points: [      "Delivered 3 products end to end for Maxmoc Motor Works: 2 Next.js 3D product websites and an internal finance and invoicing app (React, Next.js, Node.js, PostgreSQL, Vercel), containerised with multi-stage Docker builds and non-root containers. Saved up to $5,000 through automation and finance workflows and lifted sales by about 30% with the new website.",
       "Finance app: 10+ report types (CSV and PDF), 6 role levels and audit logging; secured with session cookies, hashed passwords, rate limiting, CSRF checks and parameterised SQL; integration-tested on an isolated schema and security-tested with penetration testing and black-box, white-box and grey-box methods.",
       "Automated 15-page quotation and 2-page GST invoice PDFs; built Three.js 3D product explorers (exploded views, fitment tools) with a Zod-validated quote form.",
-      "Used AI-assisted development to speed delivery, with integration tests and manual security review on all generated code.",
-      "Designed modular, microservice-style services and debugged production issues; optimised performance with caching, bundle size reduction, Core Web Vitals tuning, load testing and asynchronous processing; delivered the project 20-30% ahead of deadline.",
+      "Used AI-assisted development to speed delivery, with automated tests and manual security review of all generated code.",
+      "Designed modular, microservice-style services and debugged production issues; optimised performance with caching, bundle size reduction, Core Web Vitals tuning, load testing and asynchronous processing.",
     ],
   },
   {
@@ -165,11 +165,11 @@ export const projects = [
 
 export const skills: Record<string, string[]> = {
   "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "Next.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "HTML5", "CSS3"],
-  "Architecture": ["API design", "Microservices", "Micro frontends", "Layered architecture", "Modular architecture", "Data modelling", "Database indexing", "Query optimisation", "Monorepos"],
+  "Architecture": ["API design", "Microservices", "Micro frontends", "Layered and modular architecture", "Data modelling", "Database indexing", "Query optimisation", "Monorepos"],
   "Security": ["RBAC", "JWT", "OAuth", "Session authentication", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging"],
   "Frontend & UX": ["Redux Toolkit Query", "React Router", "Tailwind CSS", "Vite", "Design tokens", "Responsive design", "Cross-device testing", "GSAP", "Motion"],
   "Performance": ["Caching", "Core Web Vitals", "Bundle size reduction", "Load testing", "Asynchronous processing"],
-  "Testing & Practice": ["Postman", "Unit testing", "Integration testing", "Penetration testing", "Black-box, white-box and grey-box testing", "Code review", "Debugging", "Edge-case handling", "AI-assisted development"],
+  "Testing & Practice": ["Postman", "Unit and integration testing", "Penetration testing", "Black-box, white-box and grey-box testing", "Code review", "Debugging", "Edge-case handling", "AI-assisted development"],
   "Cloud & Tools": ["Docker", "Docker Compose", "Razorpay", "Vercel", "Render", "Three.js", "Rust", "PostgreSQL", "Git", "GitHub", "Jira"],
   "Data & BI": ["SQL", "Python", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "XGBoost", "MySQL"],
 };
