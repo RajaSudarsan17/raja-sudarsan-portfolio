@@ -163,11 +163,11 @@ export const projects = [
 ];
 
 export const skills: Record<string, string[]> = {
-  "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "Rust", "HTML5", "CSS3"],
+  "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "HTML5", "CSS3"],
   "Architecture & Engineering": ["API design", "Layered architecture", "Request validation", "Data modelling", "Modular architecture", "Edge-case handling", "Monorepos", "Git workflow", "Pull requests", "Code review"],
   Security: ["Authentication", "Role-based access", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging", "Secure cookies"],
   "Frontend & Testing": ["React", "TypeScript", "Vite", "Redux Toolkit Query", "React Router", "Tailwind CSS", "Design tokens", "Responsive design", "Postman", "Swagger", "Unit test reporting"],
-  "Web, 3D & Cloud": ["Next.js", "TypeScript", "Tailwind CSS", "Three.js", "GSAP", "Motion", "Docker", "Vercel", "Render", "PostgreSQL"],
+  "Web, 3D & Cloud": ["Next.js", "TypeScript", "Rust", "Tailwind CSS", "Three.js", "GSAP", "Motion", "Docker", "Vercel", "Render", "PostgreSQL"],
   "Data Analytics & BI": ["SQL", "Python", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Data Modeling", "ETL"],
   "ML & Libraries": ["Pandas", "NumPy", "Matplotlib", "Seaborn", "Scikit-learn", "TensorFlow", "XGBoost"],
   Databases: ["MongoDB", "PostgreSQL", "MySQL", "SQL Server"],
