@@ -32,11 +32,11 @@ export const experiences = [
     ],
   },
   {
-    role: "Full-Stack Developer",
+    role: "Freelance Full-Stack Developer",
     company: "Maxmoc Motor Works",
-    period: "Product websites and internal business apps",
+    period: "Mar 2026 - May 2026",
     place: "Chennai",
-    points: [      "Delivered 3 products end to end for Maxmoc Motor Works: 2 Next.js 3D product websites and an internal finance and invoicing app (React, Next.js, Node.js, PostgreSQL, Vercel), containerised with multi-stage Docker builds and non-root containers.",
+    points: [      "Delivered 3 products end to end for Maxmoc Motor Works: 2 Next.js 3D product websites and an internal finance and invoicing app (React, Next.js, Node.js, PostgreSQL, Vercel), containerised with multi-stage Docker builds and non-root containers. Saved up to $5,000 through automation and finance workflows and lifted sales by about 30% with the new website.",
       "Finance app: 10+ report types (CSV and PDF), 6 role levels and audit logging; secured with session cookies, hashed passwords, rate limiting, CSRF checks and parameterised SQL; integration-tested on an isolated schema.",
       "Automated 15-page quotation and 2-page GST invoice PDFs; built Three.js 3D product explorers (exploded views, fitment tools) with a Zod-validated quote form.",
       "Used AI-assisted development to speed delivery, with integration tests and manual security review on all generated code.",
@@ -175,8 +175,6 @@ export const skills: Record<string, string[]> = {
 };
 
 export const certifications = [
-  { name: "Microsoft Data Analysis Fundamentals", issuer: "Microsoft" },
-  { name: "Data Analysis Professional Certificate", issuer: "LinkedIn Learning" },
   { name: "SQL (Intermediate)", issuer: "Certified" },
   { name: "Power BI Specialist", issuer: "Certified" },
   { name: "Python for Data Science", issuer: "Online certification" },
