@@ -25,7 +25,7 @@ export const experiences = [
     company: "Kiaq Technologies Pvt Ltd",
     period: "Current role / 1 year",
     place: "Full-time",
-    points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based React, TypeScript and RTK Query front end with a layered Node.js and Express back end (route, controller, service, repository, validation) across gateway, auth and directory microservices, JWT and OAuth authentication, database indexing and query optimisation for a role-based business directory.",
+    points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based micro frontend (React, TypeScript, RTK Query) with a layered Node.js and Express back end (route, controller, service, repository, validation) across gateway, auth and directory microservices, JWT and OAuth authentication, database indexing and query optimisation for a role-based business directory.",
       "Built the admin approval workflow and 4 public REST APIs (Swagger-documented, validated filters, approved listings only, so unvetted businesses never reach the public); delivered Favorites, Reviews, Enquiries, dashboards and admin plan management with role-based route guards.",
       "Designed UI/UX for the subscription screens and integrated Razorpay payments; built responsive layouts from small mobiles to 4K displays.",
       "Verified beyond \"looks right\": 63 of 63 Postman requests passing, Swagger checks, unit tests, slow-network and cross-device checks; debugged and fixed 6 TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Delivered and reported work 20-30% ahead of deadline. Team of 5 on GitHub PRs, Docker Compose, Jira.",
@@ -165,12 +165,12 @@ export const projects = [
 
 export const skills: Record<string, string[]> = {
   "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "Next.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "HTML5", "CSS3"],
-  "Architecture": ["API design", "Microservices", "Layered architecture", "Data modelling", "Indexing and query optimisation", "Monorepos"],
-  "Security": ["RBAC", "Authentication (JWT, OAuth, sessions)", "Validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging"],
-  "Frontend & UX": ["Redux Toolkit Query", "React Router", "Tailwind CSS", "Vite", "Design tokens", "Responsive design", "GSAP", "Motion"],
-  "Performance": ["Caching", "Core Web Vitals", "Bundle size", "Load testing", "Asynchronous processing"],
-  "Testing & Practice": ["Postman", "Unit and integration testing", "Code review", "Debugging", "Edge-case handling", "AI-assisted development"],
-  "Cloud & Tools": ["Docker", "Razorpay", "Vercel", "Render", "Three.js", "Rust", "PostgreSQL", "Git", "GitHub", "Jira"],
+  "Architecture": ["API design", "Microservices", "Micro frontends", "Layered architecture", "Modular architecture", "Data modelling", "Database indexing", "Query optimisation", "Monorepos"],
+  "Security": ["RBAC", "JWT", "OAuth", "Session authentication", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging"],
+  "Frontend & UX": ["Redux Toolkit Query", "React Router", "Tailwind CSS", "Vite", "Design tokens", "Responsive design", "Cross-device testing", "GSAP", "Motion"],
+  "Performance": ["Caching", "Core Web Vitals", "Bundle size reduction", "Load testing", "Asynchronous processing"],
+  "Testing & Practice": ["Postman", "Unit testing", "Integration testing", "Code review", "Debugging", "Edge-case handling", "AI-assisted development"],
+  "Cloud & Tools": ["Docker", "Docker Compose", "Razorpay", "Vercel", "Render", "Three.js", "Rust", "PostgreSQL", "Git", "GitHub", "Jira"],
   "Data & BI": ["SQL", "Python", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "XGBoost", "MySQL"],
 };
 
