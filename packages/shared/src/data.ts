@@ -39,6 +39,7 @@ export const experiences = [
     points: [      "Delivered 3 products end to end for Maxmoc Motor Works: 2 Next.js 3D product websites and an internal finance and invoicing app (React, Next.js, Node.js, PostgreSQL, Vercel), containerised with multi-stage Docker builds and non-root containers.",
       "Finance app: 10+ report types (CSV and PDF), 6 role levels and audit logging; secured with session cookies, hashed passwords, rate limiting, CSRF checks and parameterised SQL; integration-tested on an isolated schema.",
       "Automated 15-page quotation and 2-page GST invoice PDFs; built Three.js 3D product explorers (exploded views, fitment tools) with a Zod-validated quote form.",
+      "Used AI-assisted development to speed delivery, with integration tests and manual security review on all generated code.",
     ],
   },
   {
@@ -163,7 +164,7 @@ export const projects = [
 
 export const skills: Record<string, string[]> = {
   "MERN Stack": ["MongoDB", "Express.js", "React", "Node.js", "REST APIs", "Swagger / OpenAPI", "JavaScript", "TypeScript", "Rust", "HTML5", "CSS3"],
-  "Architecture & Engineering": ["API design", "Layered architecture", "Request validation", "Data modelling", "Monorepos", "Git workflow", "Pull requests"],
+  "Architecture & Engineering": ["API design", "Layered architecture", "Request validation", "Data modelling", "Modular architecture", "Edge-case handling", "Monorepos", "Git workflow", "Pull requests", "Code review"],
   Security: ["Authentication", "Role-based access", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging", "Secure cookies"],
   "Frontend & Testing": ["React", "TypeScript", "Vite", "Redux Toolkit Query", "React Router", "Tailwind CSS", "Design tokens", "Responsive design", "Postman", "Swagger", "Unit test reporting"],
   "Web, 3D & Cloud": ["Next.js", "TypeScript", "Tailwind CSS", "Three.js", "GSAP", "Motion", "Docker", "Vercel", "Render", "PostgreSQL"],
