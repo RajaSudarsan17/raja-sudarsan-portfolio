@@ -28,6 +28,7 @@ export const experiences = [
     points: [      "Defined the core problem (approved-only business discovery) and architected a feature-based micro frontend (React, TypeScript, RTK Query) with a layered Node.js and Express back end (route, controller, service, repository, validation) across gateway, auth and directory microservices for a role-based business directory. Implemented JWT and OAuth authentication, database indexing and query optimisation.",
       "Built the admin approval workflow and 4 public REST APIs (Swagger-documented, validated filters, approved listings only, so unvetted businesses never reach the public); delivered Favorites, Reviews, Enquiries, dashboards and admin plan management with role-based route guards.",
       "Designed and built the subscription module end to end: UI/UX screens as a micro frontend and the backing microservice, with Razorpay payment integration; responsive from small mobiles to 4K displays.",
+      "Built an AI search feature end to end: UI/UX, Python and FastAPI backend, and cloud-hosted open-source models, integrated and shipped to production.",
       "Verified beyond \"looks right\": a Postman API test collection fully passing, Swagger checks, unit tests, slow-network and cross-device checks; debugged and fixed TypeScript build errors and an unreachable error-retry state; contained a pending-listing exposure with a front-end filter. Delivered and reported work 20-30% ahead of deadline. Team of 5 on GitHub PRs, Docker Compose, Jira.",
     ],
   },
@@ -169,8 +170,8 @@ export const skills: Record<string, string[]> = {
   "Security": ["RBAC", "JWT", "OAuth", "Session authentication", "Input validation (Zod)", "Rate limiting", "CSRF protection", "Audit logging"],
   "Frontend & UX": ["Redux Toolkit Query", "React Router", "Tailwind CSS", "Vite", "Design tokens", "Responsive design", "Cross-device testing", "GSAP", "Motion"],
   "Performance": ["Caching", "Core Web Vitals", "Bundle size reduction", "Load testing", "Asynchronous processing"],
-  "Testing & Practice": ["Postman", "Unit and integration testing", "Penetration testing", "Black-box, white-box and grey-box testing", "Code review", "Debugging", "Edge-case handling", "AI-assisted development"],
-  "Cloud & Tools": ["Docker", "Docker Compose", "Razorpay", "Vercel", "Render", "Three.js", "Rust", "PostgreSQL", "Git", "GitHub", "Jira"],
+  "Testing & Practice": ["Postman", "Unit and integration testing", "Penetration testing", "Black-box, white-box and grey-box testing", "Code review", "Debugging", "Edge-case handling", "Spec-driven and AI-assisted development"],
+  "Cloud & Tools": ["Docker", "Docker Compose", "FastAPI", "Cloud-hosted open-source models", "Razorpay", "Vercel", "Render", "Three.js", "Rust", "PostgreSQL", "Git", "GitHub", "Jira"],
   "Data & BI": ["SQL", "Python", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "XGBoost", "MySQL"],
 };
 
