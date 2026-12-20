@@ -172,7 +172,7 @@ export const skills: Record<string, string[]> = {
   "Performance": ["Caching", "Core Web Vitals", "Bundle size reduction", "Load testing", "Asynchronous processing"],
   "Testing & Practice": ["Postman", "Unit and integration testing", "Penetration testing", "Black-box, white-box and grey-box testing", "Code review", "Debugging", "Edge-case handling", "Spec-driven and AI-assisted development"],
   "Cloud & Tools": ["Docker", "Docker Compose", "FastAPI", "Cloud-hosted open-source models", "Razorpay", "Vercel", "Render", "Three.js", "Rust", "PostgreSQL", "Git", "GitHub", "Jira"],
-  "Data & BI": ["SQL", "Python", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "XGBoost", "MySQL"],
+  "Data & BI": ["SQL", "Python", "R (Rattle)", "Power BI", "Tableau", "Excel (Pivot, VLOOKUP)", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "XGBoost", "MySQL"],
 };
 
 export const certifications = [
