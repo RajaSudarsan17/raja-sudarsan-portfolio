@@ -9,3 +9,4 @@ dist
 # tailored resume variants are for applications only, not published
 resume/pdf/
 resume/resume-*.html
+docs/reel-reference/out/

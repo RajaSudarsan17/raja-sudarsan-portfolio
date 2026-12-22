@@ -1,6 +1,6 @@
 # Handover: sketchbook world rebuild (branch `rajasudarsan-reel-rebuild-2026-12-22`)
 
-Built in the cloud on 2026-12-22 from the reel Raja shared. Full spec: `docs/reel-rebuild-spec.md`.
+Built in the cloud on 2026-12-22 from the reel Raja shared. Full spec: `docs/reel-reference/spec.md` (measured positions and timings in section 7), checklist: `docs/reel-reference/checklist.md`. Make the straightened reference frames from Raja's Video-12361.mp4 with `bash docs/reel-reference/make-reference.sh /path/to/Video-12361.mp4` (see `docs/reel-reference/README.md`).
 Nothing is deployed and `main` is untouched. Deploy only after Raja says yes.
 
 ## How to run

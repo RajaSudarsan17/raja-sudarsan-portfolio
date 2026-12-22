@@ -4,7 +4,7 @@ import { sfx } from "./sound";
 import { reduced } from "./Sk";
 
 // ---------- layout shared by camera and scenes ----------
-// Measured from the straightened reel frames (see docs/reel-rebuild-spec.md, section 7).
+// Measured from the straightened reel frames (see docs/reel-reference/spec.md, section 7).
 export const HALL = { start: 3.7, length: 50, width: 6, height: 3.4, end: -50 };
 /** Front facade and the doodle wall (vestibule) just inside it. */
 export const FACADE_Z = 7.5;
