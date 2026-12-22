@@ -3,116 +3,117 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { profile } from "@raja/shared";
 import { assets, cached } from "../assets";
-import { box, Card, plane, Sk, useHover, reduced } from "../Sk";
-import { store, useStore, type Room } from "../store";
+import { arrowArt, badgeArt, bugArt, doorArt, figArt, mugArt, personArt } from "../art";
+import { box, Card, Cut, INK, Label, plane, Sk, useHover, usePortrait, reduced } from "../Sk";
+import { live, store, useStore, type Room } from "../store";
 import { DOORS, enterRoom, FACADE_Z, HALL, OUTRO, VESTIBULE_Z } from "../nav";
-import { bubbleTex, C, doodleTex, signTex, silhouetteTex, stickerTex, STICKERS, textTex, FONT_HAND, FONT_MARKER, toTex } from "../textures";
+import { C, doodleTex, labelTex, signTex, textTex, FONT_MARKER, FONT_SIGN, toTex } from "../textures";
 
 const LEN = FACADE_Z - HALL.end; // floor runs from the facade to the end wall
 const MID = (FACADE_Z + HALL.end) / 2;
 const W = HALL.width / 2;
 
-const ROOM_STICKERS: Record<Room, number[]> = { projects: [2, 3, 9, 10], experience: [4, 5, 6], about: [0, 7], contact: [11, 1] };
+// projects: tech stickers; the others as in the reel: yellow badges, one big smiley, a paper plane
+const ROOM_STICKERS: Record<Room, (string | number)[]> = { projects: [2, 3, 9, 10], experience: ["star", "medal", "bolt", "star"], about: ["smiley"], contact: ["plane"] };
 
-function Door({ room, side, z, label }: { room: Room; side: -1 | 1; z: number; label: string }) {
-  const a = assets();
+function Door({ room, side, z, label, index }: { room: Room; side: -1 | 1; z: number; label: string; index: number }) {
   const zone = useStore((s) => s.zone);
   const opening = useStore((s) => s.opening === room);
   const visited = useStore((s) => s.visited.includes(room));
   const { hover, bind } = useHover(zone === "hall");
   const leaf = useRef<THREE.Group>(null!);
-  const sign = useMemo(() => ({ s: signTex(label, { size: 70 }), p: signTex(label, { size: 70, paint: true }) }), [label]);
-  const stickers = useMemo(() => ROOM_STICKERS[room].map((i) => stickerTex(...STICKERS[i])), [room]);
-  const arrows = useMemo(() => ({ l: doodleTex("arrowL"), r: doodleTex("arrowR") }), []);
+  const sign = useMemo(() => ({ sketch: signTex(label, { size: 84, h: 180 }), paint: signTex(label, { size: 84, h: 180, paint: true }) }), [label]);
+  const art = useMemo(() => doorArt(room, 480, 960, ROOM_STICKERS[room]), [room]);
+  const frame = useMemo(() => doodleTex((["frame1", "frame2", "frame3", "frame1"] as const)[index]), [index]);
   useFrame((_, dt) => {
-    const t = opening ? 1.5 : 0;
-    leaf.current.rotation.y += (t - leaf.current.rotation.y) * (reduced ? 1 : 1 - Math.exp(-4 * Math.min(dt, 0.05)));
+    const t = opening ? 1.75 : 0;
+    leaf.current.rotation.y += (t - leaf.current.rotation.y) * (reduced ? 1 : 1 - Math.exp(-6 * Math.min(dt, 0.05)));
   });
   const level = hover || opening ? 1 : visited ? 0.35 : 0;
   return (
     <group position={[side * W, 0, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
       <group {...bind} onClick={(e) => { e.stopPropagation(); if (e.delta > 10) return; if (store.get().zone === "hall") enterRoom(room); }}>
         {/* light behind the door */}
-        <mesh geometry={plane(1.2, 2.4)} position={[0, 1.2, 0.012]}><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>
-        <Sk geometry={box(0.1, 2.55, 0.14)} position={[-0.66, 1.27, 0.05]} color={C.woodDark} level={level} />
-        <Sk geometry={box(0.1, 2.55, 0.14)} position={[0.66, 1.27, 0.05]} color={C.woodDark} level={level} />
-        <Sk geometry={box(1.42, 0.12, 0.14)} position={[0, 2.55, 0.05]} color={C.woodDark} level={level} />
-        <group ref={leaf} position={[-0.6, 0, 0.05]}>
-          <group position={[0.6, 1.2, 0]}>
-            <Sk geometry={box(1.2, 2.4, 0.05)} sketch={a.door.sketch} paint={a.door.paint} color={C.wood} level={level} />
-            {stickers.map((t, i) => (
-              <Card key={i} map={t} w={0.26} h={0.26} position={[((i % 2) - 0.5) * 0.5, 0.65 - Math.floor(i / 2) * 0.5, 0.03]} rotation={[0, 0, ((i * 41) % 24 - 12) / 70]} opacity={0.4 + level * 0.6} />
-            ))}
-            <Sk geometry={box(0.18, 0.05, 0.06)} position={[0.42, -0.08, 0.05]} color="#c9a227" level={level} />
-          </group>
+        <Sk geometry={plane(1.12, 2.4)} position={[0, 1.2, 0.012]} base="#ffffff" color="#ffffff" hatch={0} outline={false} />
+        <Sk geometry={box(0.09, 2.49, 0.14)} position={[-0.605, 1.245, 0.05]} color={C.woodDark} level={level} />
+        <Sk geometry={box(0.09, 2.49, 0.14)} position={[0.605, 1.245, 0.05]} color={C.woodDark} level={level} />
+        <Sk geometry={box(1.3, 0.1, 0.14)} position={[0, 2.45, 0.05]} color={C.woodDark} level={level} />
+        <group ref={leaf} position={[-0.56, 0, 0.05]} name={`m:door-${room}`}>
+          <Sk geometry={plane(1.12, 2.4)} position={[0.56, 1.2, 0.03]} sketch={art.sketch} paint={art.paint} base="#fff" hatch={0} level={level} outline={false} />
         </group>
-        <group position={[0, 3.0, 0.1]} rotation={[0, 0, side * 0.03]}>
-          <Sk geometry={plane(1.5, 0.48)} sketch={sign.s} paint={sign.p} level={level} outline={false} />
-        </group>
-        <Card map={arrows.r} w={0.5} h={0.5} position={[-1.1, 1.85, 0.02]} />
-        <Card map={arrows.l} w={0.5} h={0.5} position={[1.1, 1.85, 0.02]} />
+        <group position={[-0.03, 3.0, 0.1]} rotation={[0, 0, side * 0.02]} name={`m:sign-${room}`}><Cut art={sign} w={1.24} h={0.44} level={level} /></group>
+        <group name={`m:arrow-${room}`}><Cut art={arrowArt()} w={0.4} h={0.38} position={[-1.05, 1.62, 0.02]} level={level} /></group>
+        <Cut art={arrowArt()} w={0.4} h={0.38} position={[1.02, 1.62, 0.02]} scale={[-1, 1, 1]} level={level} />
       </group>
+      <group name={`m:frame-${room}`}><Card map={frame} w={0.46} h={0.62} position={[2.2, 1.86, 0.02]} /></group>
     </group>
   );
 }
 
+/** Fades a prop out as the camera walks through it. */
+function Near({ children, z, from = 0.7, to = 2 }: { children: React.ReactNode; z: number; from?: number; to?: number }) {
+  const g = useRef<THREE.Group>(null!);
+  const seen = useRef(-1);
+  useFrame(({ camera }) => {
+    const d = camera.position.z - g.current.getWorldPosition(TMP).z;
+    const o = Math.min(1, Math.max(0, (d - from) / (to - from)));
+    if (o === seen.current) return;
+    seen.current = o;
+    g.current.visible = o > 0.01;
+    g.current.traverse((m) => {
+      const mat = (m as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+      if (mat?.uniforms?.uOpacity) mat.uniforms.uOpacity.value = o; else if (mat) mat.opacity = o;
+    });
+  });
+  return <group ref={g} position={[0, 0, z]}>{children}</group>;
+}
+const TMP = new THREE.Vector3();
+
+/** Small sketches that float around the name; x, y, width measured at 6 m. */
+const DOODLES = [["star", -2.24, 3.02, 0.34], ["circle", 1.62, 2.5, 0.42], ["spark", -1.2, 2.55, 0.22], ["spark", 2.35, 1.95, 0.2], ["plane", -2.05, 1.25, 0.36], ["star", 2.3, 2.95, 0.2], ["spark", -2.7, 2.15, 0.18]] as const;
+
 function Hero() {
   const photo = useStore((s) => s.photo);
-  const name = useMemo(() => bubbleTex(profile.name.split(" ")[0].toUpperCase()), []);
-  const sub = useMemo(() => textTex(["sudarsan · associate MERN stack developer"], { size: 64, font: FONT_HAND, color: "#555", w: 1600, h: 140 }), []);
+  const name = useMemo(() => labelTex(profile.name.split(" ")[0].toUpperCase(), { size: 300, bubble: true, track: 46 }), []);
+  const sub = useMemo(() => labelTex("‹ associate MERN stack developer /›", { size: 72, font: FONT_SIGN, halo: true, track: 2 }), []);
   const person = useMemo(() => {
-    if (!photo) return { tex: silhouetteTex(), aspect: 0.5 };
+    if (!photo) return null;
     const t = new THREE.Texture(photo); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
     return { tex: t, aspect: photo.naturalWidth / photo.naturalHeight };
   }, [photo]);
-  const doodles = useMemo(() => (["star", "circle", "plane", "spark", "star", "circle"] as const).map((k) => doodleTex(k)), []);
-  const orbit = useRef<THREE.Group>(null!);
+  const doodles = useMemo(() => DOODLES.map(([k]) => doodleTex(k)), []);
+  const float = useRef<THREE.Group>(null!), all = useRef<THREE.Group>(null!);
   useFrame(({ clock }) => {
+    // the hero starts far down the corridor and comes forward as the visitor walks in
+    all.current.position.z = -12 * live.heroFar;
     if (reduced) return;
-    orbit.current.children.forEach((c, i) => {
-      const t = clock.elapsedTime * 0.35 + i * 1.05;
-      c.position.set(Math.cos(t) * (2.9 + (i % 2) * 0.4), 1.6 + Math.sin(t * 1.3) * 0.9, -4.4 + Math.sin(t) * 0.4);
-      c.rotation.z = t;
+    const t = clock.elapsedTime;
+    float.current.children.forEach((c, i) => {
+      const [, x, y] = DOODLES[i];
+      c.position.set(x + Math.sin(t * 0.5 + i * 2) * 0.07, y + Math.sin(t * 0.8 + i) * 0.07, 0);
+      c.rotation.z = Math.sin(t * 0.4 + i) * 0.35;
     });
   });
-  const ph = 2.6;
+  const ph = 1.96, small = usePortrait();
   return (
-    <group>
-      {/* measured: name 28-73% x / 44-61% y, subtitle on the floor line (70%), person 45-60% x with the head at 38% */}
-      <Card map={name} w={5.6} h={1.4} position={[0, 1.4, -4.6]} />
-      <Card map={sub} w={3.6} h={0.32} position={[0, 0.3, -4.5]} />
-      <Card map={person.tex} w={ph * person.aspect} h={ph} position={[0.25, ph / 2 - 0.25, -3.0]} depthWrite renderOrder={2} />
-      <group ref={orbit}>{doodles.map((t, i) => <Card key={i} map={t} w={0.32} h={0.32} />)}</group>
+    <group ref={all}>
+      {/* spec 7.3: name 28-73% x / 44-61% y, photo 45-60% x with the head at 38% and the feet below the screen, subtitle 37-67% x / 68-72% y */}
+      <Near z={-4.6}><Label label={name} w={small ? 4.1 : 5.6} position={[0.03, small ? 1.6 : 1.363, 0]} name="m:name" /></Near>
+      <Near z={-2.3}><group ref={float}>{doodles.map((t, i) => <Card key={i} map={t} w={DOODLES[i][3]} h={DOODLES[i][3]} position={[DOODLES[i][1], DOODLES[i][2], 0]} />)}</group></Near>
+      <Near z={0.5}>
+        <group name="m:person">
+          {person ? <Card map={person.tex} w={ph * person.aspect} h={ph} position={[0.12, ph / 2 - 0.02, 0]} renderOrder={2} />
+            : <Cut art={personArt()} w={ph * 0.4} h={ph} position={[0.12, ph / 2 - 0.02, 0]} renderOrder={2} />}
+        </group>
+      </Near>
+      <Near z={0.7}><Label label={sub} w={1.31} position={[0.085, 1.03, 0]} name="m:subtitle" renderOrder={3} /></Near>
     </group>
   );
 }
 
 function FigPlant({ position }: { position: [number, number, number] }) {
   const { hover, bind } = useHover();
-  const leafTex = useMemo(() => cached("leafT", () => leafTexture()), []);
-  const leaves = useMemo(() => Array.from({ length: 14 }, (_, i) => {
-    const a = i * 2.4, y = 0.9 + (i / 14) * 1.5;
-    return { p: [Math.cos(a) * 0.35, y, Math.sin(a) * 0.35] as [number, number, number], r: [0.3, -a, 0.4 * Math.sin(i)] as [number, number, number] };
-  }), []);
-  return (
-    <group position={position} {...bind}>
-      <Sk geometry={useMemo(() => new THREE.CylinderGeometry(0.32, 0.24, 0.6, 10), [])} position={[0, 0.3, 0]} color="#c56a4a" level={hover ? 1 : 0} outline={40} />
-      <Sk geometry={box(0.05, 1.6, 0.05)} position={[0, 1.2, 0]} color="#6b4a2b" level={hover ? 1 : 0} />
-      {leaves.map((l, i) => <Card key={i} map={leafTex} w={0.55} h={0.55} position={l.p} rotation={l.r} />)}
-    </group>
-  );
-}
-
-function leafTexture() {
-  // a fig leaf, painted lightly green so the plant reads as alive even in pencil
-  const c = document.createElement("canvas"); c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#e3efd9";
-  g.beginPath(); g.moveTo(128, 240); g.bezierCurveTo(10, 160, 40, 30, 128, 12); g.bezierCurveTo(216, 30, 246, 160, 128, 240); g.fill();
-  g.strokeStyle = C.ink; g.lineWidth = 5; g.stroke();
-  g.lineWidth = 2; g.beginPath(); g.moveTo(128, 240); g.lineTo(128, 30); g.stroke();
-  for (let i = 0; i < 6; i++) { const y = 60 + i * 30; g.beginPath(); g.moveTo(128, y + 20); g.lineTo(80 + i * 4, y); g.moveTo(128, y + 20); g.lineTo(176 - i * 4, y); g.stroke(); }
-  return toTex(c);
+  return <group position={position} {...bind} name="m:plant"><Cut art={figArt()} w={1.5} h={2.4} position={[0, 1.2, 0]} level={hover ? 1 : 0} /></group>;
 }
 
 function Table({ position }: { position: [number, number, number] }) {
@@ -129,15 +130,15 @@ function Table({ position }: { position: [number, number, number] }) {
 }
 
 function EndWall() {
-  const back = useMemo(() => textTex(["↺  back to the start"], { size: 60, font: FONT_HAND, w: 800, h: 120 }), []);
+  const back = useMemo(() => textTex(["↺  back to the start"], { size: 60, w: 800, h: 120 }), []);
   const inf = useMemo(() => doodleTex("infinity"), []);
   const { hover, bind } = useHover();
   const z = HALL.end + 0.02;
   return (
     <group>
-      <Card map={inf} w={1.4} h={1.4} position={[0, 1.9, z]} />
+      <Card map={inf} w={1.4} h={1.4} position={[0.35, 1.95, z]} />
       <group {...bind} onClick={(e) => { e.stopPropagation(); store.set({ hallTarget: OUTRO }); }}>
-        <Card map={back} w={1.6} h={0.24} position={[0, 0.9, z + 0.01]} opacity={hover ? 1 : 0.7} />
+        <Card map={back} w={1.6} h={0.24} position={[0.35, 1.1, z + 0.01]} opacity={hover ? 1 : 0.7} />
       </group>
     </group>
   );
@@ -146,32 +147,38 @@ function EndWall() {
 /** Doodle wall just inside the facade. The outro view frames its open double door (measured at 53.7 s). */
 function Vestibule() {
   const a = assets();
-  const code = useMemo(() => textTex(["while(true){", "   explore();", "}"], { size: 96, font: FONT_MARKER, w: 900, h: 400, align: "left" }), []);
-  const d = useMemo(() => ({ idea: boxText("IDEA", true), dev: boxText("DEV", false), bug: burstText("BUG!"), mug: doodleTex("mug"), branch: doodleTex("branch") }), []);
-  const L = useRef<THREE.Group>(null!), R = useRef<THREE.Group>(null!);
-  const z = VESTIBULE_Z, OW = 2.0, OH = 2.45;
-  const side = (HALL.width - OW) / 2;
+  const code = useMemo(() => textTex(["while(true){", "   explore();", "}"], { size: 104, font: FONT_MARKER, w: 640, h: 380, align: "left", lineH: 1.08 }), []);
+  const d = useMemo(() => ({ idea: boxText("IDEA", true), dev: boxText("DEV", false), bug: burstText("BUG!"), branch: doodleTex("branch"), down: doodleTex("down") }), []);
+  const leafArt = useMemo(() => doorArt("vestibule", 400, 1000, []), []);
+  const z = VESTIBULE_Z, OW = 1.74, OH = 2.17;
+  const side = (HALL.width - OW) / 2, f = z + 0.11;
+  const wall = { base: "#fbfaf5", outline: false as const, hatch: 0 };
   return (
     <group>
-      <Sk geometry={box(side, HALL.height, 0.2)} position={[-(OW / 2 + side / 2), HALL.height / 2, z]} base="#f8f6ef" outline={false} hatch={0.15} />
-      <Sk geometry={box(side, HALL.height, 0.2)} position={[OW / 2 + side / 2, HALL.height / 2, z]} base="#f8f6ef" outline={false} hatch={0.15} />
-      <Sk geometry={box(OW, HALL.height - OH, 0.2)} position={[0, OH + (HALL.height - OH) / 2, z]} base="#f8f6ef" outline={false} hatch={0.15} />
-      <Sk geometry={box(OW + 0.24, 0.12, 0.26)} position={[0, OH + 0.06, z + 0.02]} base="#fbfaf6" />
-      <Sk geometry={box(0.1, OH, 0.26)} position={[-OW / 2 - 0.05, OH / 2, z + 0.02]} base="#fbfaf6" />
-      <Sk geometry={box(0.1, OH, 0.26)} position={[OW / 2 + 0.05, OH / 2, z + 0.02]} base="#fbfaf6" />
-      {/* leaves stand open toward the facade */}
-      <group ref={L} position={[-OW / 2, 0, z + 0.12]} rotation={[0, -1.15, 0]}>
-        <Sk geometry={box(OW / 2, OH - 0.02, 0.05)} position={[OW / 4, OH / 2, 0]} sketch={a.door.sketch} paint={a.door.paint} color="#c98e4e" level={0.05} />
+      <Sk geometry={box(side, HALL.height, 0.2)} position={[-(OW / 2 + side / 2), HALL.height / 2, z]} {...wall} />
+      <Sk geometry={box(side, HALL.height, 0.2)} position={[OW / 2 + side / 2, HALL.height / 2, z]} {...wall} />
+      <Sk geometry={box(OW, HALL.height - OH, 0.2)} position={[0, OH + (HALL.height - OH) / 2, z]} {...wall} />
+      <group name="m:outroframe">
+        <Sk geometry={box(OW + 0.2, 0.1, 0.26)} position={[0, OH + 0.05, z + 0.02]} base="#fbfaf6" />
+        <Sk geometry={box(0.1, OH, 0.26)} position={[-OW / 2 - 0.05, OH / 2, z + 0.02]} base="#fbfaf6" />
+        <Sk geometry={box(0.1, OH, 0.26)} position={[OW / 2 + 0.05, OH / 2, z + 0.02]} base="#fbfaf6" />
       </group>
-      <group ref={R} position={[OW / 2, 0, z + 0.12]} rotation={[0, 1.15, 0]}>
-        <Sk geometry={box(OW / 2, OH - 0.02, 0.05)} position={[-OW / 4, OH / 2, 0]} sketch={a.door.sketch} paint={a.door.paint} color="#c98e4e" level={0.05} />
-      </group>
-      <Card map={code} w={1.1} h={0.49} position={[0.25, 2.92, z + 0.11]} />
-      <Card map={d.idea} w={0.5} h={0.32} position={[-1.52, 2.62, z + 0.11]} />
-      <Card map={d.dev} w={0.56} h={0.4} position={[-1.52, 2.05, z + 0.11]} />
-      <Card map={d.bug} w={0.62} h={0.5} position={[-1.52, 1.38, z + 0.11]} />
-      <Card map={d.mug} w={0.34} h={0.34} position={[1.5, 2.05, z + 0.11]} />
-      <Card map={d.branch} w={0.22} h={0.22} position={[1.6, 1.72, z + 0.11]} />
+      {/* the leaves are folded back into the corridor so the doodles on both sides stay visible */}
+      {[-1, 1].map((q) => (
+        <group key={q} position={[(q * OW) / 2, 0, z - 0.12]} rotation={[0, q * 1.32, 0]}>
+          <Sk geometry={plane(OW / 2, OH - 0.02)} position={[(-q * OW) / 4, OH / 2, 0]} sketch={leafArt.sketch} paint={leafArt.paint} base="#fff" hatch={0} outline={false} />
+        </group>
+      ))}
+      {/* spec 7.9, measured from 2.1 m */}
+      <group name="m:code"><Card map={code} w={0.47} h={0.2} position={[0.12, 2.385, f]} /></group>
+      <group name="m:idea"><Card map={d.idea} w={0.25} h={0.15} position={[-1.42, 2.32, f]} /></group>
+      <Card map={d.down} w={0.1} h={0.12} position={[-1.41, 2.16, f]} />
+      <group name="m:dev"><Card map={d.dev} w={0.28} h={0.2} position={[-1.41, 1.97, f]} /></group>
+      <Card map={d.down} w={0.1} h={0.12} position={[-1.41, 1.77, f]} />
+      <group name="m:bug"><Card map={d.bug} w={0.32} h={0.27} position={[-1.39, 1.53, f]} /></group>
+      <group name="m:mug"><Cut art={mugArt()} w={0.2} h={0.2} position={[1.25, 1.89, f]} /></group>
+      <group name="m:nobug"><Cut art={bugArt()} w={0.16} h={0.16} position={[1.45, 1.9, f]} /></group>
+      <group name="m:branch"><Card map={d.branch} w={0.13} h={0.13} position={[1.41, 1.71, f]} /></group>
     </group>
   );
 }
@@ -203,30 +210,36 @@ function burstText(t: string) {
 
 export function Hall() {
   const a = assets();
-  const frames = useMemo(() => (["frame1", "frame2", "frame3", "frame1", "frame2"] as const).map((k) => doodleTex(k)), []);
-  const lights = useMemo(() => Array.from({ length: 9 }, (_, i) => HALL.start - 2 - i * 6), []);
+  const frames = useMemo(() => (["frame1", "frame2", "frame3", "frame1", "frame2", "frame3"] as const).map((k) => doodleTex(k)), []);
+  const lights = useMemo(() => Array.from({ length: 9 }, (_, i) => -5.5 - i * 6), []);
+  // where walls meet floor and ceiling, plus a dado line: drawn once as lines
+  const edges = useMemo(() => {
+    const p: number[] = [];
+    const run = (x: number, y: number) => p.push(x, y, VESTIBULE_Z, x, y, HALL.end + 0.01);
+    for (const s of [-1, 1]) { const x = s * (W - 0.012); run(x, 0.01); run(x, 0.13); run(x, HALL.height - 0.01); run(x, HALL.height - 0.1); }
+    const e = HALL.end + 0.02;
+    p.push(-W, 0.01, e, W, 0.01, e, -W, HALL.height - 0.01, e, W, HALL.height - 0.01, e, -W + 0.01, 0, e, -W + 0.01, HALL.height, e, W - 0.01, 0, e, W - 0.01, HALL.height, e);
+    return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+  }, []);
+  const paper = { base: "#fbfaf5", outline: false as const, hatch: 0 };
   return (
     <group>
-      <Sk geometry={plane(HALL.width, LEN)} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, MID]} sketch={a.planks.sketch} paint={a.planks.paint} repeat={[HALL.width / 2, LEN / 2]} outline={false} />
-      <Sk geometry={plane(HALL.width, LEN)} rotation={[Math.PI / 2, 0, 0]} position={[0, HALL.height, MID]} base="#fbfaf6" outline={false} hatch={0.3} />
-      <Sk geometry={plane(LEN, HALL.height)} rotation={[0, Math.PI / 2, 0]} position={[-W, HALL.height / 2, MID]} base="#f6f3ea" outline={false} hatch={0.2} />
-      <Sk geometry={plane(LEN, HALL.height)} rotation={[0, -Math.PI / 2, 0]} position={[W, HALL.height / 2, MID]} base="#f3f0e6" outline={false} hatch={0.2} />
-      <Sk geometry={plane(HALL.width, HALL.height)} position={[0, HALL.height / 2, HALL.end]} base="#f7f4ec" outline={false} hatch={0.1} />
-      {/* skirting lines */}
-      <Sk geometry={box(0.02, 0.1, LEN)} position={[-W + 0.01, 0.05, MID]} color="#999" outline={false} />
-      <Sk geometry={box(0.02, 0.1, LEN)} position={[W - 0.01, 0.05, MID]} color="#999" outline={false} />
-      {lights.map((z) => (
-        <mesh key={z} position={[0, HALL.height - 0.03, z]} geometry={box(1.4, 0.04, 0.3)}><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>
+      <Sk geometry={plane(HALL.width, LEN)} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, MID]} sketch={a.planks.sketch} paint={a.planks.paint} repeat={[HALL.width / 2, LEN / 2]} outline={false} hatch={0} />
+      <Sk geometry={plane(HALL.width, LEN)} rotation={[Math.PI / 2, 0, 0]} position={[0, HALL.height, MID]} {...paper} hatch={0.12} />
+      <Sk geometry={plane(LEN, HALL.height)} rotation={[0, Math.PI / 2, 0]} position={[-W, HALL.height / 2, MID]} {...paper} />
+      <Sk geometry={plane(LEN, HALL.height)} rotation={[0, -Math.PI / 2, 0]} position={[W, HALL.height / 2, MID]} {...paper} base="#f4f1e8" />
+      <Sk geometry={plane(HALL.width, HALL.height)} position={[0, HALL.height / 2, HALL.end]} {...paper} />
+      <lineSegments geometry={edges} material={INK} />
+      {lights.map((z, i) => (
+        <group key={z} name={i ? undefined : "m:light"}><Sk position={[0, HALL.height - 0.03, z]} geometry={box(2.1, 0.03, 0.7)} base="#ffffff" color="#ffffff" hatch={0} /></group>
       ))}
       <Hero />
-      {DOORS.map((d) => <Door key={d.room} {...d} />)}
-      <Card map={frames[0]} w={1.2} h={0.9} position={[-W + 0.02, 1.8, -7]} rotation={[0, Math.PI / 2, 0]} />
-      <Card map={frames[1]} w={1.2} h={0.9} position={[W - 0.02, 1.8, -15]} rotation={[0, -Math.PI / 2, 0]} />
-      <Card map={frames[2]} w={1.0} h={0.75} position={[-W + 0.02, 1.9, -24]} rotation={[0, Math.PI / 2, 0]} />
-      <Card map={frames[3]} w={1.2} h={0.9} position={[W - 0.02, 1.8, -33]} rotation={[0, -Math.PI / 2, 0]} />
-      <Card map={frames[4]} w={1.1} h={0.8} position={[-W + 0.02, 1.8, -42]} rotation={[0, Math.PI / 2, 0]} />
+      {DOORS.map((d, i) => <Door key={d.room} {...d} index={i} />)}
+      {([[-1, -5.5, 0, 1.1, 0.82], [1, -8, 1, 1.0, 0.76], [1, -15, 2, 1.2, 0.9], [-1, -23, 3, 1.0, 0.76], [1, -32, 4, 1.2, 0.9], [-1, -39, 5, 1.1, 0.82]] as const).map(([s, z, k, w, h]) => (
+        <Card key={z} map={frames[k]} w={w} h={h} position={[s * (W - 0.02), 1.85, z]} rotation={[0, (-s * Math.PI) / 2, 0]} />
+      ))}
       <Table position={[W - 0.6, 0, -26.5]} />
-      <FigPlant position={[-W + 0.7, 0, -45]} />
+      <FigPlant position={[-1.65, 0, HALL.end + 0.5]} />
       <EndWall />
       <Vestibule />
     </group>

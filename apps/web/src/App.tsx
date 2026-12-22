@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ErrorBoundary } from "@raja/shared";
 
 // The sketchbook world (3D house) is the default view; the classic pages are the text version.
@@ -8,14 +8,9 @@ const Classic = lazy(() => import("./Classic"));
 
 type View = "world" | "text";
 
-function canWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
+// Only asks whether the browser knows WebGL 2. Opening a test context here would block the first paint;
+// if the real one cannot start, the world itself switches to the text version.
+const canWebGL = () => typeof WebGL2RenderingContext !== "undefined";
 
 function initialView(): View {
   const q = new URLSearchParams(location.search).get("view");
@@ -30,6 +25,10 @@ const paper = <div style={{ position: "fixed", inset: 0, background: "#f7f4ec" }
 
 export default function App() {
   const [view, setView] = useState<View>(initialView);
+  useEffect(() => {
+    document.documentElement.classList.toggle("sketch", view === "world");
+    if (view === "text") document.getElementById("boot")?.remove();
+  }, [view]);
   const choose = (v: View) => { sessionStorage.setItem("view", v); setView(v); window.scrollTo(0, 0); };
   if (view === "world") {
     return (

@@ -1,11 +1,14 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { profile } from "@raja/shared";
 import { assets } from "../assets";
-import { box, Card, plane, Sk, useHover, reduced } from "../Sk";
+import { boatArt, cloudArt, lighthouseArt } from "../art";
+import { sketchMaterial } from "../material";
+import { box, Cut, plane, Sk, useHover, usePortrait, reduced } from "../Sk";
 import { ROOM_X } from "../nav";
-import { cloudTex, signTex } from "../textures";
+import { signTex } from "../textures";
 import { sfx } from "../sound";
 
 export const LINKS = [
@@ -15,73 +18,56 @@ export const LINKS = [
   { label: "RESUME", href: profile.resume },
 ];
 
-function Signpost({ i, x, z }: { i: number; x: number; z: number }) {
-  const l = LINKS[i];
-  const tex = useMemo(() => ({ s: signTex(l.label, { size: 80, w: 512, h: 170 }), p: signTex(l.label, { size: 80, w: 512, h: 170, paint: true }) }), [l.label]);
+/** x, z of the post, height of the board centre, board width: spec 7.8 converted at each sign's distance. */
+const POSTS: [number, number, number, number][] = [[-2.74, 1.0, 1.41, 1.2], [-2.15, -2.5, 1.78, 1.24], [-0.06, 1.5, 1.12, 1.22], [1.98, -2.5, 1.62, 1.22]];
+
+function Signpost({ i }: { i: number }) {
+  const l = LINKS[i], [px, z, y, w] = POSTS[i], x = px * (usePortrait() ? 0.7 : 1);
+  const tex = useMemo(() => ({ sketch: signTex(l.label, { size: 96, w: 512, h: 150 }), paint: signTex(l.label, { size: 96, w: 512, h: 150, paint: true }) }), [l.label]);
   const { hover, bind } = useHover();
-  const g = useRef<THREE.Group>(null!);
+  const g = useRef<THREE.Group>(null!), board = useRef<THREE.Group>(null!);
+  const tilt = (i % 2 ? 1 : -1) * 0.035;
   useFrame(({ clock }, dt) => {
-    const k = 1 - Math.exp(-8 * Math.min(dt, 0.05));
-    g.current.position.y += ((hover ? 0.2 : 0) + (reduced ? 0 : Math.sin(clock.elapsedTime * 1.2 + i) * 0.03) - g.current.position.y) * k;
+    const k = 1 - Math.exp(-9 * Math.min(dt, 0.05));
+    g.current.position.y = reduced ? 0 : Math.sin(clock.elapsedTime * 1.2 + i) * 0.015;
+    board.current.scale.setScalar(board.current.scale.x + ((hover ? 1.2 : 1) - board.current.scale.x) * k);
+    board.current.rotation.z += ((hover ? -tilt * 3 : tilt) - board.current.rotation.z) * k;
   });
   const open = () => { sfx("click"); window.open(l.href, l.href.startsWith("mailto") ? "_self" : "_blank", "noopener"); };
+  const h = w * 0.293, level = hover ? 1 : 0;
   return (
-    <group position={[x, 0, z]} rotation={[0, -x * 0.05, 0]}>
+    <group position={[x, 0, z]}>
       <group ref={g} {...bind} onClick={(e) => { e.stopPropagation(); if (e.delta > 10) return; open(); }}>
-        <Sk geometry={box(0.1, 1.5, 0.1)} position={[0, 0.55, 0]} color="#8e5a2b" level={hover ? 1 : 0} />
-        <group position={[0, 1.3, 0.07]} rotation={[0, 0, (i % 2 ? 1 : -1) * 0.05]}>
-          <Sk geometry={box(1.45, 0.5, 0.06)} color="#c98e4e" level={hover ? 1 : 0} outline={20} />
-          <Sk geometry={plane(1.42, 0.47)} position={[0, 0, 0.035]} sketch={tex.s} paint={tex.p} level={hover ? 1 : 0} outline={false} />
-        </group>
+        <Sk geometry={box(0.08, y + 0.3, 0.06)} position={[0, y / 2 - 0.15, 0]} color="#8e5a2b" level={level} />
+        <group ref={board} position={[0, y, 0.05]} name={`m:${l.label}`}><Cut art={tex} w={w} h={h} level={level} /></group>
       </group>
     </group>
   );
 }
 
+/** Distant things sit on the horizon line as in the reel, so they are cut-outs placed by eye height. */
 function Boat() {
   const g = useRef<THREE.Group>(null!);
-  const geo = useMemo(() => {
-    const s = new THREE.Shape([new THREE.Vector2(-0.7, 0.25), new THREE.Vector2(0.7, 0.25), new THREE.Vector2(0.45, -0.1), new THREE.Vector2(-0.45, -0.1)]);
-    return new THREE.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: false }).translate(0, 0, -0.25);
-  }, []);
-  const sail = useMemo(() => new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0.25), new THREE.Vector2(0, 1.1), new THREE.Vector2(0.5, 0.25)])), []);
   const { hover, bind } = useHover();
   useFrame(({ clock }) => {
     if (reduced) return;
     const t = clock.elapsedTime;
-    g.current.position.y = 0.12 + Math.sin(t * 1.1) * 0.05;
-    g.current.rotation.z = Math.sin(t * 0.9) * 0.06;
+    g.current.position.y = 2.13 + Math.sin(t * 1.1) * 0.05;
+    g.current.rotation.z = Math.sin(t * 0.9) * 0.05;
   });
-  return (
-    <group ref={g} position={[5.5, 0.1, -9]} rotation={[0, -0.5, 0]} {...bind}>
-      <Sk geometry={geo} color="#ffffff" level={hover ? 1 : 0} />
-      <Sk geometry={sail} color="#e5484d" level={hover ? 1 : 0} side={THREE.DoubleSide} />
-    </group>
-  );
+  return <group ref={g} position={[usePortrait() ? 3.2 : 4.4, 2.13, -9]} {...bind} name="m:boat"><Cut art={boatArt()} w={2.3} h={1.2} level={hover ? 1 : 0} /></group>;
 }
 
+const BEAM = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-1.9, 0.02), new THREE.Vector2(1.9, 0.72), new THREE.Vector2(1.9, -0.5), new THREE.Vector2(-1.9, -0.06)]));
+
 function Lighthouse() {
-  const geo = useMemo(() => ({
-    tower: new THREE.CylinderGeometry(0.45, 0.75, 4, 10),
-    top: new THREE.CylinderGeometry(0.55, 0.55, 0.6, 10),
-    roof: new THREE.ConeGeometry(0.65, 0.6, 10),
-    rock: new THREE.IcosahedronGeometry(1.8, 0).scale(1.4, 0.6, 1),
-  }), []);
   const { hover, bind } = useHover();
-  const beam = useRef<THREE.Mesh>(null!);
-  useFrame(({ clock }) => { beam.current.rotation.y = clock.elapsedTime * 0.8; });
-  const l = hover ? 1 : 0;
+  const beam = useMemo(() => sketchMaterial({ base: "#ffe08a", hatch: 0, opacity: 0.2 }), []);
+  useFrame(({ clock }) => { beam.uniforms.uOpacity.value = 0.16 + Math.sin(clock.elapsedTime * 1.4) * 0.12; });
   return (
-    <group position={[-7.5, 0, -14]} {...bind}>
-      <Sk geometry={geo.rock} position={[0, 0.2, 0]} color="#8d8d86" level={l} outline={20} />
-      <Sk geometry={geo.tower} position={[0, 2.6, 0]} color="#ffffff" level={l} />
-      {[1.4, 2.6, 3.8].map((y) => <Sk key={y} geometry={box(1.25, 0.35, 1.25)} scale={[0.95 - (y - 1.4) * 0.11, 1, 0.95 - (y - 1.4) * 0.11]} position={[0, y, 0]} color="#e5484d" level={l} outline={false} />)}
-      <Sk geometry={geo.top} position={[0, 4.9, 0]} color="#ffe08a" level={l} />
-      <Sk geometry={geo.roof} position={[0, 5.5, 0]} color="#e5484d" level={l} />
-      <mesh ref={beam} position={[0, 4.9, 0]}>
-        <coneGeometry args={[1.2, 6, 12, 1, true]} />
-        <meshBasicMaterial color="#fff3b0" transparent opacity={0.18} side={THREE.DoubleSide} depthWrite={false} />
-      </mesh>
+    <group position={[usePortrait() ? -4.6 : -7.6, 4.5, -14]} {...bind}>
+      <mesh geometry={BEAM} material={beam} position={[2.1, 1.3, -0.1]} />
+      <group name="m:lighthouse"><Cut art={lighthouseArt()} w={3.1} h={4.8} level={hover ? 1 : 0} /></group>
     </group>
   );
 }
@@ -89,21 +75,22 @@ function Lighthouse() {
 export function Contact() {
   const a = assets();
   const sea = useRef<THREE.Group>(null!);
-  const cloud = useMemo(() => cloudTex(), []);
-  useFrame(({ clock }) => { if (!reduced) sea.current.position.x = (clock.elapsedTime * 0.15) % 4; });
-  const planks = useMemo(() => Array.from({ length: 12 }, (_, i) => 9 - i * 0.5), []);
+  useFrame(({ clock }) => { if (!reduced) sea.current.position.x = (clock.elapsedTime * 0.15) % 4.09; });
+  const planks = useMemo(() => mergeGeometries(Array.from({ length: 13 }, (_, i) => new THREE.BoxGeometry(1.9, 0.08, 0.46).rotateY(((i % 3) - 1) * 0.02).translate(0, 0, -i * 0.5)))!, []);
+  const piles = useMemo(() => mergeGeometries([8.5, 6, 3.4].flatMap((z) => [-0.98, 0.98].map((x) => new THREE.BoxGeometry(0.13, 1.1, 0.13).translate(x, 0, z))))!, []);
   return (
     <group position={[ROOM_X.contact, 0, 0]}>
       <group ref={sea}>
-        <Sk geometry={plane(90, 60)} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12]} sketch={a.waves.sketch} paint={a.waves.paint} repeat={[22, 15]} level={0.12} outline={false} hatch={0} />
+        <Sk geometry={plane(90, 60)} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12]} sketch={a.waves.sketch} paint={a.waves.paint} repeat={[22, 15]} outline={false} hatch={0} />
       </group>
-      {planks.map((z, i) => <Sk key={i} geometry={box(2.4, 0.08, 0.46)} position={[0, 0.42, z]} rotation={[0, (i % 3 - 1) * 0.02, 0]} color="#c98e4e" level={0.25} />)}
-      {[[-1.1, 8.5], [1.1, 8.5], [-1.1, 6], [1.1, 6], [-1.1, 3.6], [1.1, 3.6]].map(([x, z], i) => <Sk key={i} geometry={box(0.14, 1.2, 0.14)} position={[x, 0, z]} color="#8e5a2b" level={0.25} />)}
+      <group position={[-0.24, 0, 0]}>
+        <group name="m:jetty"><Sk geometry={planks} position={[0, 0.42, 9]} color="#c98e4e" /></group>
+        <Sk geometry={piles} color="#8e5a2b" />
+      </group>
       <Lighthouse />
       <Boat />
-      {[[-10, 7.5, -24, 2.6], [-3, 9, -26, 3.2], [5, 8, -24, 2.4], [11, 9.5, -27, 3], [0, 6.2, -22, 1.6]].map(([x, y, z, s], i) => <Card key={i} map={cloud} w={s * 2} h={s} position={[x, y, z]} />)}
-      {/* measured at 49 s: GITHUB 22-32% x, LINKEDIN 34-41%, MESSAGE 44-55% (nearest), RESUME 58-65%; horizon at 49% */}
-      {LINKS.map((_, i) => <Signpost key={i} i={i} x={[-3.0, -1.9, 0, 2.0][i]} z={[1.0, -2.5, 1.5, -2.5][i]} />)}
+      {([[-14, 15.2, 3.0, 0], [-6.5, 12.6, 2.6, 1], [1.5, 15.6, 3.4, 2], [9, 12.2, 2.8, 0], [15.5, 15, 3.2, 1], [-17.5, 10.6, 2.2, 2], [4, 10.4, 1.9, 1], [18, 10.6, 2.1, 0]] as const).map(([x, y, s, k], i) => <Cut key={i} art={cloudArt(k)} w={s * 2} h={s} position={[x, y, -24]} />)}
+      {LINKS.map((l, i) => <Signpost key={l.label} i={i} />)}
     </group>
   );
 }

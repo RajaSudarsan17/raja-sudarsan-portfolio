@@ -1,10 +1,11 @@
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import type { Pair } from "./textures";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { inkLine, sketchMaterial, type SketchOpts } from "./material";
 import { sfx } from "./sound";
 
-const INK = inkLine();
+export const INK = inkLine();
 const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type MeshProps = {
@@ -25,7 +26,7 @@ type MeshProps = {
 /** A mesh drawn in pencil that paints itself when `paint` rises. */
 export function Sk({ geometry, level = 0, outline = true, position, rotation, scale, onClick, onPointerOver, onPointerOut, name, renderOrder, ...mat }: MeshProps) {
   const material = useMemo(() => sketchMaterial(mat), // eslint-disable-line react-hooks/exhaustive-deps
-    [mat.sketch, mat.paint, mat.color, mat.base, mat.opacity, mat.side, mat.hatch, mat.tint, mat.repeat?.[0], mat.repeat?.[1]]);
+    [mat.sketch, mat.paint, mat.color, mat.base, mat.opacity, mat.hatch, mat.tint, mat.cut, mat.repeat?.[0], mat.repeat?.[1]]);
   const edges = useMemo(() => (outline ? new THREE.EdgesGeometry(geometry, typeof outline === "number" ? outline : 28) : null), [geometry, outline]);
   const target = useRef(level);
   target.current = level;
@@ -33,7 +34,7 @@ export function Sk({ geometry, level = 0, outline = true, position, rotation, sc
   useFrame((_, dt) => {
     const u = material.uniforms.uPaint;
     const t = target.current;
-    const k = t > u.value ? 5 : 3;
+    const k = t > u.value ? 9 : 4; // paints in about 0.4 s
     u.value += (t - u.value) * (reduced ? 1 : 1 - Math.exp(-k * Math.min(dt, 0.05)));
   });
   return (
@@ -57,17 +58,29 @@ export function plane(w: number, h: number) {
   return planeCache.get(k)!;
 }
 
-/** A flat textured card (labels, signs, doodles): basic material, fog aware, no hatching. */
-export function Card({ map, w, h, position, rotation, opacity = 1, onClick, depthWrite = false, renderOrder }: {
-  map: THREE.Texture; w: number; h: number; position?: [number, number, number]; rotation?: [number, number, number];
-  opacity?: number; onClick?: (e: ThreeEvent<MouseEvent>) => void; depthWrite?: boolean; renderOrder?: number;
-}) {
-  return (
-    <mesh position={position} rotation={rotation} geometry={plane(w, h)} onClick={onClick} renderOrder={renderOrder}>
-      <meshBasicMaterial map={map} transparent opacity={opacity} depthWrite={depthWrite} toneMapped={false} side={THREE.DoubleSide} />
-    </mesh>
-  );
+/** A cut-out drawing (see art.ts): pencil that paints itself, on a plane. */
+export function Cut({ art, w, h, ...rest }: { art: Pair; w: number; h: number } & Omit<MeshProps, "geometry" | "outline" | "sketch" | "paint" | "cut">) {
+  return <Sk geometry={plane(w, h)} sketch={art.sketch} paint={art.paint} cut outline={false} base="#ffffff" {...rest} />;
 }
+
+/** Lettering whose texture is cropped to the words, so `w` is the real width on screen. */
+export function Label({ label, w, position, name, opacity, renderOrder }: { label: { tex: THREE.Texture; aspect: number }; w: number; position?: [number, number, number]; name?: string; opacity?: number; renderOrder?: number }) {
+  return <group position={position} name={name}><Card map={label.tex} w={w} h={w / label.aspect} opacity={opacity} renderOrder={renderOrder} /></group>;
+}
+
+/** A flat textured card (labels, signs, doodles). Same shader as everything else, so it costs no extra compile. */
+export function Card({ map, w, h, opacity = 1, position, rotation, onClick, renderOrder }: {
+  map: THREE.Texture; w: number; h: number; position?: [number, number, number]; rotation?: [number, number, number];
+  opacity?: number; onClick?: (e: ThreeEvent<MouseEvent>) => void; renderOrder?: number;
+}) {
+  const material = useMemo(() => { const m = sketchMaterial({ sketch: map, base: "#ffffff", cut: true }); m.depthWrite = false; return m; }, [map]);
+  useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => { material.uniforms.uOpacity.value = opacity; }, [material, opacity]);
+  return <mesh position={position} rotation={rotation} geometry={plane(w, h)} material={material} onClick={onClick} renderOrder={renderOrder} />;
+}
+
+/** Portrait phones get their own spacing: the reel layout is 16:10. */
+export const usePortrait = () => useThree((s) => s.size.width / s.size.height < 0.8);
 
 /** Hover state with pointer cursor and a soft pencil sound. */
 export function useHover(enabled = true) {

@@ -1,7 +1,7 @@
 # Handover: sketchbook world rebuild (branch `rajasudarsan-reel-rebuild-2026-12-22`)
 
 Built in the cloud on 2026-12-22 from the reel Raja shared. Full spec: `docs/reel-reference/spec.md` (measured positions and timings in section 7), checklist: `docs/reel-reference/checklist.md`. Make the straightened reference frames from Raja's Video-12361.mp4 with `bash docs/reel-reference/make-reference.sh /path/to/Video-12361.mp4` (see `docs/reel-reference/README.md`).
-Nothing is deployed and `main` is untouched. Deploy only after Raja says yes.
+`main` is untouched. Raja approved deploying from this branch on 2026-12-22.
 
 ## How to run
 
@@ -39,21 +39,18 @@ New package `packages/sketch-world` (lazy chunk, ~19 KB gz own code + three.js c
 
 Every reel frame was straightened to a flat screen and measured (spec sections 7 and 8). The build now uses those numbers: front framing (camera 7 m from the facade), hero sizes, doors seen square on at each stop (camera slides across and turns 90 degrees), the doodle wall with open inner doors for the outro, Projects poster size / spacing / rope / auto drift, the About room as a forward flight on the paper plane with sections 14 m apart, Contact signs placed as measured with a level horizon, hint chip and HUD sizes. Work through the side-by-side checklist in spec section 8 frame by frame.
 
-Small gaps still to close on the desktop: the crossed-out bug doodle by the mug (outro), the sparkle doodles around the hero, the exact sticker art on each door, the Experience card body font (the reel uses a clean rounded sans, the build uses Patrick Hand), and the poster screenshots.
+## Desktop session (2026-12-22)
 
-## Not verified in the cloud (no browser could run here)
+Run and checked in Chrome at 1440 x 900 and 390 x 844.
 
-The cloud machine had no browser, so the build was type-checked and bundled but never opened. First job on the desktop: `npm run dev`, open it, and fix anything that breaks at runtime (check the console).
+- All scenes redrawn as cut-out pencil drawings (`art.ts`) and placed by the percentages in spec section 7.
+- Loader paints before any script runs (`#boot` in `apps/web/index.html`); the tear, door and walk timings follow section 7.
+- Fonts are self-hosted (`@fontsource`), so lettering no longer depends on Google Fonts.
+- Speed: one shared shader for every surface (8 programs down to 2), noise baked into a texture, the WebGL context opened first, artwork drawn and uploaded one picture per task (`warm.ts`), rooms built while idle, resolution drops by itself when frames run slow.
+- `window.__sw` (`debug.ts`, dev server only) reports the store, draw calls and the on-screen box of each measured object.
 
-## Left for the desktop session
+## Still open
 
-1. Run it in Chrome and fix runtime issues: loader -> front door -> hall -> each room -> back; deep links; browser back/forward; Esc.
-2. Tune feel against the reel (Raja has Video-12361.mp4): camera speeds, door snap, transition timings, hover paint speed, poster spacing, cloud density, colours. Spec section 2.10 has the target timings.
-3. Raja's cut-out photo: save a transparent PNG (about 1200 px tall) as `apps/web/public/raja-cutout.png`. The hall hero and the About cloud pick it up automatically; without it a pencil silhouette shows.
-4. Optional real project screenshots for posters/TVs (drawn mocks are the fallback): extend `posterPair` / `tvScreenTex` to draw an image when one is provided.
-5. 390 x 844 check (Chrome device mode and a real phone): no horizontal scroll, doors/posters tappable, cards readable as bottom sheets, swipe walking smooth.
-6. Lighthouse mobile + desktop against spec section 5 (Perf >= 80 mobile / 90 desktop, LCP <= 2.5 s, CLS < 0.05, TBT <= 300 ms, draw calls <= 150). Save reports in `docs/lighthouse/`.
-7. Keyboard-only run (Tab to the hidden buttons, Enter, Esc) and screen-reader labels.
-8. `?view=text` still renders every old page.
-9. Update `README.md` features once it is final.
-10. Deploy (Vercel, from main) only after Raja says yes.
+1. Raja's cut-out photo: save a transparent PNG (about 1200 px tall) as `apps/web/public/raja-cutout.png`. It is picked up by the hall and the About cloud; until then a faceless pencil figure stands in.
+2. Frame-by-frame check against the video itself. `Video-12361.mp4` was not on the laptop, so scenes were matched to the measured numbers in the spec, not to the frames. The checklist stays unticked for that reason.
+3. Project posters and TV screens use drawn mock-ups instead of screenshots.

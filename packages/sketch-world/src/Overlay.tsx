@@ -8,7 +8,7 @@ import { sfx } from "./sound";
 
 // ---------- loader: crumpled paper that tears along a crack ----------
 
-const CRACK: [number, number][] = [[50, -2], [48, 8], [52, 17], [47, 27], [51, 36], [49, 45], [53, 54], [48, 63], [51, 72], [47, 82], [50, 91], [49, 102]];
+const CRACK: [number, number][] = [[50, -2], [50.8, 3], [49.2, 7], [50.2, 11], [51.6, 14], [50.4, 19], [51, 23], [48.8, 27], [49.6, 31], [48.6, 35], [50.4, 39], [49.6, 44], [51, 48], [50.2, 53], [51.8, 57], [50.6, 62], [51.2, 66], [49, 71], [49.8, 75], [48.4, 79], [50, 84], [49.2, 88], [50.6, 93], [49.8, 97], [50.4, 102]];
 const crackPts = CRACK.map(([x, y]) => `${x}% ${y}%`).join(", ");
 const LEFT = `polygon(0% 0%, ${crackPts}, 0% 100%)`;
 const RIGHT = `polygon(100% 0%, ${crackPts}, 100% 100%)`;
@@ -18,16 +18,18 @@ export function Loader({ progress, done, onGone }: { progress: number; done: boo
   const [tear, setTear] = useState(false);
   useEffect(() => {
     if (!done) return;
-    const a = setTimeout(() => { setTear(true); sfx("tear"); }, 250);
-    const b = setTimeout(onGone, 1250);
+    const a = setTimeout(() => { setTear(true); sfx("tear"); }, 300);
+    const b = setTimeout(onGone, 850);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [done, onGone]);
+  useEffect(() => { document.getElementById("boot")?.remove(); }, []);
   const pct = Math.round(progress * 100);
   const half = (side: "l" | "r") => (
     <div className={`sw-tear sw-tear-${side} ${tear ? "go" : ""}`} style={{ clipPath: side === "l" ? LEFT : RIGHT }}>
       <svg className="sw-crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <path d={crackPath} stroke="#fff" strokeWidth="1.6" fill="none" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 10 }} />
-        <path d={crackPath} stroke="#2a2a2a" fill="none" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 1.6 }} />
+        <path d={crackPath} stroke="#d9d3c2" fill="none" vectorEffect="non-scaling-stroke" style={{ strokeWidth: tear ? 34 : 5 }} />
+        <path d={crackPath} stroke="#fff" fill="none" vectorEffect="non-scaling-stroke" style={{ strokeWidth: tear ? 28 : 3 }} />
+        <path d={crackPath} stroke="#2a2a2a" fill="none" vectorEffect="non-scaling-stroke" style={{ strokeWidth: tear ? 0 : 1.8 }} />
       </svg>
       <div className="sw-counter" aria-hidden>
         <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" /></svg>
@@ -58,24 +60,22 @@ function deckle(seed: number) {
 
 function DetailCard() {
   const sel = useStore((s) => s.selected);
-  const zone = useStore((s) => s.zone);
   const clip = useMemo(() => deckle(3), []);
   if (!sel) return null;
-  let kicker = "", title = "", meta = "", body = "", points: string[] = [], chips: string[] = [], href = "", cta = "";
+  let kicker = "", title = "", meta = "", body = "", points: string[] = [], chips: string[] = [], href = "";
   if (sel.kind === "project") {
     const p = projects[sel.index];
-    kicker = p.kicker; title = p.name; meta = p.year; body = p.summary; points = p.points.slice(0, 4); chips = p.stack; href = p.href; cta = p.cta;
+    kicker = "Project"; title = p.name; meta = `${p.year} · ${p.kicker}`; body = p.summary; points = p.points.slice(0, 3); chips = p.stack; href = p.href;
   } else if (sel.index < experiences.length) {
     const e = experiences[sel.index];
-    kicker = "Experience"; title = e.company; meta = `${e.role} · ${e.period} · ${e.place}`; points = e.points.slice(0, 3).map((t) => t.split(". ")[0].replace(/\.$/, "") + ".");
+    kicker = "Experience"; title = e.company; meta = `${e.role} · ${e.period} · ${e.place}`; points = e.points.slice(0, 2).map((t) => t.split(". ")[0].replace(/\.$/, "") + ".");
   } else {
     const p = projects[3];
-    kicker = p.kicker; title = p.name; meta = p.year; body = p.summary; points = p.points.slice(0, 3); href = p.href; cta = p.cta;
+    kicker = p.kicker; title = p.name; meta = p.year; body = p.summary; points = p.points.slice(0, 3); href = p.href;
   }
-  void zone;
   return (
     <div className="sw-card-wrap" onClick={() => store.set({ selected: null })}>
-      <article className="sw-card" style={{ clipPath: clip }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
+      <article className={`sw-card sw-detail ${sel.kind}`} style={{ clipPath: clip }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
         <button className="sw-x" aria-label="Close" onClick={() => store.set({ selected: null })}>×</button>
         <p className="sw-kicker">{kicker}</p>
         <h2>{title}</h2>
@@ -83,7 +83,7 @@ function DetailCard() {
         {body && <p className="sw-body">{body}</p>}
         <ul>{points.map((t, i) => <li key={i}>{t}</li>)}</ul>
         {chips.length > 0 && <div className="sw-chips">{chips.map((c) => <span key={c}>{c}</span>)}</div>}
-        {href && <a className="sw-open" href={href} target="_blank" rel="noopener noreferrer">{cta || "Open link"} ↗</a>}
+        {href && <a className="sw-open" href={href} target="_blank" rel="noopener noreferrer">Open link ↗</a>}
       </article>
     </div>
   );
@@ -109,7 +109,7 @@ export function Hud({ onClassic }: { onClassic: () => void }) {
     <>
       <div className={`sw-flash ${s.flash ? "on" : ""}`} aria-hidden />
       <div className={`sw-vignette ${s.selected?.kind === "job" ? "on" : ""}`} aria-hidden />
-      <div className="sw-hud">
+      <div className={`sw-hud ${s.zone === "front" ? "off" : ""}`}>
         <button className="sw-tag" aria-label="Menu" aria-expanded={s.menu} onClick={() => { sfx("click"); store.set({ menu: !s.menu }); }}><Ico d={icon.menu} /></button>
         <button className="sw-tag" aria-label={s.muted ? "Turn sound on" : "Turn sound off"} onClick={() => store.set({ muted: !s.muted })}><Ico d={s.muted ? icon.mute : icon.sound} /></button>
         <button className="sw-tag" aria-label={`Rooms visited: ${s.visited.length} of 4`} onClick={() => store.set({ menu: true })}>
@@ -150,17 +150,18 @@ export function Hud({ onClassic }: { onClassic: () => void }) {
         </div>
       )}
       <DetailCard />
-      <A11yNav />
+      <A11yNav onClassic={onClassic} />
     </>
   );
 }
 
 /** Keyboard and screen-reader route through the 3D world. */
-function A11yNav() {
+function A11yNav({ onClassic }: { onClassic: () => void }) {
   const zone = useStore((s) => s.zone);
   return (
     <nav className="sw-sr" aria-label="Sketchbook controls">
       {zone === "front" && <button onClick={() => openFront()}>Open the front door</button>}
+      {zone === "front" && <button onClick={onClassic}>Read the text version</button>}
       {zone === "hall" && DOORS.map((d) => <button key={d.room} onClick={() => goTo(d.room)}>Open the {NAMES[d.room]} door</button>)}
       {zone === "projects" && projects.map((p, i) => <button key={p.name} onClick={() => store.set({ selected: { kind: "project", index: i } })}>Inspect {p.name}</button>)}
       {zone === "experience" && channels.map((c, i) => <button key={c.title} onClick={() => store.set({ selected: { kind: "job", index: i } })}>Tune in to {c.title}</button>)}

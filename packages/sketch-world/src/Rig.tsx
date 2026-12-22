@@ -14,8 +14,8 @@ const FOG: Record<Zone, [number, number, string]> = {
   hall: [9, 42, "#f7f4ec"],
   projects: [18, 60, "#f7f4ec"],
   experience: [10, 30, "#f7f4ec"],
-  about: [12, 40, "#f9f8f3"],
-  contact: [16, 60, "#f7f4ec"],
+  about: [11, 24, "#f7f4ec"],
+  contact: [18, 120, "#f7f4ec"],
 };
 
 // At a door stop the reel faces the door square on, 4.9 m away (door = 53% of screen height),
@@ -34,6 +34,8 @@ function hallPose(p: number, pos: THREE.Vector3, look: THREE.Vector3, mobile: bo
 
 export function Rig() {
   const { camera, size, scene } = useThree();
+  const setDpr = useThree((s) => s.setDpr);
+  const pace = useRef({ t: 0, n: 0, dpr: Math.min(1.5, Math.max(1, typeof devicePixelRatio === "number" ? devicePixelRatio : 1)) });
   const pos = useMemo(() => new THREE.Vector3(0, 1.7, 14), []);
   const look = useMemo(() => new THREE.Vector3(0, 1.8, 6), []);
   const curLook = useRef(new THREE.Vector3(0, 1.8, 6));
@@ -44,6 +46,10 @@ export function Rig() {
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
+    // keep it smooth: when a stretch of frames runs under about 40 fps, draw fewer pixels
+    const pc = pace.current;
+    if (rawDt < 0.25) { pc.t += rawDt; pc.n++; }
+    if (pc.n >= 30) { if (pc.t / pc.n > 1 / 40 && pc.dpr > 0.7) { pc.dpr = Math.max(0.7, pc.dpr * 0.8); setDpr(pc.dpr); } pc.t = pc.n = 0; }
     const s = store.get();
     const mobile = size.width / size.height < 0.8;
     const cam = camera as THREE.PerspectiveCamera;
@@ -52,7 +58,7 @@ export function Rig() {
 
     // damp scroll-driven values
     const k = 1 - Math.exp(-6 * dt);
-    live.hall += (s.hallTarget - live.hall) * k;
+    live.hall += (s.hallTarget - live.hall) * (1 - Math.exp(-2.8 * dt)); // the turn to a door takes about 1.5 s
     live.about += (s.aboutTarget - live.about) * k;
     live.carousel += (s.carouselTarget - live.carousel) * (1 - Math.exp(-5 * dt));
     // posters drift left on their own (about 0.45 poster per second in the reel)
@@ -72,9 +78,9 @@ export function Rig() {
       case "front": {
         const f = live.frontT;
         // facade fills the screen, door at 41.5-58% x, 42-80% y
-        pos.set(px * 0.35 * (1 - f), lerp(1.7, 1.6, f) + py * 0.15 * (1 - f), lerp(FACADE_Z + 7, HALL.start, f));
+        pos.set(px * 0.35 * (1 - f), lerp(1.7, 1.6, f) + py * 0.15 * (1 - f), lerp(FACADE_Z + (mobile ? 8 : 7), HALL.start, f));
         look.set(px * 0.6 * (1 - f), lerp(1.97, 1.55, f), lerp(FACADE_Z, -6, f));
-        if (f > 0) follow = 14;
+        if (f > 0) follow = 45;
         break;
       }
       case "hall": {
@@ -141,7 +147,8 @@ export function Rig() {
     }
     camera.lookAt(curLook.current);
 
-    const [n, fr, col] = FOG[s.zone];
+    const [n0, fr0, col] = FOG[s.zone];
+    const back = mobile && s.zone === "about" ? 3 : 0, n = n0 + back, fr = fr0 + back;
     fog.uFogNear.value += (n - fog.uFogNear.value) * 0.2;
     fog.uFogFar.value += (fr - fog.uFogFar.value) * 0.2;
     fog.uFogColor.value.set(col);

@@ -2,95 +2,99 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { certifications, profile, projects } from "@raja/shared";
-import { box, Card, Sk, useHover, reduced } from "../Sk";
+import { SKILL_STICKERS, balloonArt, cloudArt, islandArt, personArt } from "../art";
+import { Card, Cut, Label, Sk, useHover, usePortrait, reduced } from "../Sk";
 import { useStore } from "../store";
 import { ROOM_X } from "../nav";
-import { badgeCardTex, bubbleTex, cloudTex, FONT_HAND, rng, silhouetteTex, stickerTex, STICKERS, textTex } from "../textures";
+import { badgeCardTex, FONT_SIGN, labelTex, rng } from "../textures";
 
 // The About room is a forward flight on a paper plane (measured from the reel, 33.5 s to 43 s).
 // Sections sit 14 m apart; each one first shows small in the middle and rises past the top as the camera reaches it.
 const Z = [0, -14, -28, -42];
 
 function Clouds() {
-  const tex = useMemo(() => [cloudTex(false), cloudTex(true)], []);
+  // clouds frame the flight line and never cover it: the closer to the middle, the lower or higher they sit
   const list = useMemo(() => {
     const r = rng(77);
-    return Array.from({ length: 34 }, (_, i) => {
-      const x = (r() - 0.5) * 18;
-      return { x: Math.abs(x) < 1.2 ? x + Math.sign(x || 1) * 2 : x, y: -3.2 + r() * 6.5, z: 12 - r() * 64, s: 0.6 + r() * 1.4, t: i % 5 === 0 ? 1 : 0 };
+    return Array.from({ length: 30 }, (_, i) => {
+      const side = i % 2 ? 1 : -1, wide = 3.4 + r() * 6.5;
+      return { x: side * wide, y: -3.4 + r() * 7.2, z: 5 - i * 1.95 - r(), s: 0.9 + r() * 1.3, k: (i % 3) as 0 | 1 | 2, white: i % 5 === 0 };
     });
   }, []);
   const g = useRef<THREE.Group>(null!);
   useFrame(({ clock }) => {
     if (reduced) return;
-    g.current.children.forEach((c, i) => { c.position.x = list[i].x + Math.sin(clock.elapsedTime * 0.08 + i) * 0.5; });
+    g.current.children.forEach((c, i) => { c.position.x = list[i].x + Math.sin(clock.elapsedTime * 0.08 + i) * 0.4; });
   });
-  return <group ref={g}>{list.map((c, i) => <Card key={i} map={tex[c.t]} w={c.s * 2} h={c.s} position={[c.x, c.y, c.z]} />)}</group>;
+  return <group ref={g}>{list.map((c, i) => <group key={i} position={[c.x, c.y, c.z]}><Cut art={cloudArt(c.k, c.white)} w={c.s * 2} h={c.s} /></group>)}</group>;
 }
 
-/** The plane stays in front of and below the camera: 39-59% x, 69-82% y in the reel. */
+/** The plane stays in front of and below the camera, seen from behind: 39-59% x, 69-82% y in the reel. */
 function PaperPlane() {
   const g = useRef<THREE.Group>(null!);
   const { camera } = useThree();
   const geo = useMemo(() => {
+    const nose = [0, 0, -0.95], L = [-0.6, 0.06, 0.45], R = [0.6, 0.06, 0.45], l = [-0.09, 0.03, 0.5], r = [0.09, 0.03, 0.5], keel = [0, -0.24, 0.42];
     const s = new THREE.BufferGeometry();
-    s.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, -0.6, -0.5, 0, 0.4, 0, -0.08, 0.3, 0, 0, -0.6, 0, -0.08, 0.3, 0.5, 0, 0.4], 3));
+    s.setAttribute("position", new THREE.Float32BufferAttribute([nose, L, l, nose, r, R, nose, l, keel, nose, keel, r].flat(), 3));
     s.computeVertexNormals();
     return s;
   }, []);
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    g.current.position.set(camera.position.x - ROOM_X.about + Math.sin(t * 0.5) * 0.15, camera.position.y - 0.95 + Math.sin(t * 0.9) * 0.05, camera.position.z - 4);
-    g.current.rotation.set(0.32, Math.PI + Math.sin(t * 0.5) * 0.08, Math.sin(t * 0.5) * 0.08);
+    const t = reduced ? 0 : clock.elapsedTime;
+    g.current.position.set(camera.position.x - ROOM_X.about - 0.06 + Math.sin(t * 0.5) * 0.06, camera.position.y - 0.84 + Math.sin(t * 0.9) * 0.03, camera.position.z - 4);
+    g.current.rotation.set(0.12 + Math.sin(t * 0.9) * 0.03, Math.sin(t * 0.5) * -0.08, Math.sin(t * 0.5) * -0.1);
   });
-  return <group ref={g} scale={1.25}><Sk geometry={geo} color="#ffffff" side={THREE.DoubleSide} outline={1} /></group>;
+  return <group ref={g} name="m:plane"><Sk geometry={geo} color="#ffffff" base="#ffffff" outline={1} hatch={0.7} /></group>;
 }
 
-function Heading({ text, y, z, w = 2.9, sub }: { text: string; y: number; z: number; w?: number; sub?: string }) {
-  const t = useMemo(() => bubbleTex(text, { size: 260 }), [text]);
-  const s = useMemo(() => (sub ? textTex([sub], { size: 54, w: 1600, h: 120, color: "#555" }) : null), [sub]);
+function Heading({ text, x = 0, y, z, w, sub, subY = 0, subW = 3, name }: { text: string; x?: number; y: number; z: number; w: number; sub?: string; subY?: number; subW?: number; name: string }) {
+  const t = useMemo(() => labelTex(text, { size: 200, bubble: true, track: 16 }), [text]);
+  const s = useMemo(() => (sub ? labelTex(sub, { size: 64, font: FONT_SIGN, color: "#444", halo: true, track: 1 }) : null), [sub]);
   return (
-    <group position={[0, y, z]}>
-      <Card map={t} w={w} h={w / 4} />
-      {s && <Card map={s} w={w * 1.1} h={w * 0.08} position={[0, -w * 0.15, 0]} />}
-    </group>
+    <>
+      <Label label={t} w={w} position={[x, y, z]} name={`m:${name}`} />
+      {s && <Label label={s} w={subW} position={[x, subY, z]} name={`m:${name}-sub`} />}
+    </>
   );
 }
 
-/** Section 1, measured at 34.5 s from 10 m: name 38-60% x / 30-33% y, role under it, portrait on cloud 41-58% x / 37-55% y, quote at 57-60% y. */
+/** Section 1 at 34.5 s from 10 m: name 38-60% x / 30-33% y, role under it, portrait on cloud 41-58% x / 37-55% y, quote 57-60% y. */
 function Intro() {
   const photo = useStore((s) => s.photo);
-  const name = useMemo(() => bubbleTex(profile.name.toUpperCase(), { size: 230 }), []);
-  const role = useMemo(() => textTex([`(${profile.title.toLowerCase()})`], { size: 60, w: 1600, h: 120, color: "#444" }), []);
-  const quote = useMemo(() => {
-    const words = profile.tagline.split(" ").slice(0, 10);
-    const half = Math.ceil(words.length / 2);
-    return [textTex([`“${words.slice(0, half).join(" ")}`], { size: 54, w: 1200, h: 110, color: "#555", font: FONT_HAND }), textTex([`${words.slice(half).join(" ")}…”`], { size: 54, w: 1200, h: 110, color: "#555", font: FONT_HAND })];
-  }, []);
-  const big = useMemo(() => cloudTex(true), []);
+  const t = useMemo(() => ({
+    name: labelTex(profile.name.toUpperCase(), { size: 200, bubble: true, track: 20 }),
+    role: labelTex(`(${profile.title.toLowerCase()})`, { size: 64, font: FONT_SIGN, color: "#444" }),
+    q1: labelTex("“ I build client platforms, 3D product websites", { size: 64, color: "#444", halo: true }),
+    q2: labelTex("and internal business apps. ”", { size: 64, color: "#444", halo: true }),
+  }), []);
   const person = useMemo(() => {
-    if (!photo) return { tex: silhouetteTex(), aspect: 0.5 };
-    const t = new THREE.Texture(photo); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
-    return { tex: t, aspect: photo.naturalWidth / photo.naturalHeight };
+    if (!photo) return null;
+    const x = new THREE.Texture(photo); x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true;
+    return { tex: x, aspect: photo.naturalWidth / photo.naturalHeight };
   }, [photo]);
   return (
     <group position={[0, 0, Z[0]]}>
-      <Card map={name} w={3.3} h={0.75} position={[0, 2.0, -0.4]} />
-      <Card map={role} w={2.6} h={0.2} position={[0.25, 1.68, -0.2]} />
-      <Card map={person.tex} w={1.2 * person.aspect} h={1.2} position={[-0.1, 0.95, 0.1]} />
-      <Card map={big} w={2.5} h={1.1} position={[-0.1, 0.25, 0.2]} />
-      {/* the two halves of the quote sit at different depths, so they spread apart as you fly in */}
-      <Card map={quote[0]} w={2.1} h={0.19} position={[1.3, -0.45, 1.4]} />
-      <Card map={quote[1]} w={2.1} h={0.19} position={[-1.2, -0.65, 1.0]} />
+      <Label label={t.name} w={3.28} position={[-0.15, 2.05, 0]} name="m:name2" />
+      <Label label={t.role} w={1.94} position={[0.22, 1.7, 0]} name="m:role" />
+      <group name="m:portrait">
+        {person ? <Card map={person.tex} w={1.5 * person.aspect} h={1.5} position={[-0.1, 0.76, 0]} /> : <Cut art={personArt()} w={0.6} h={1.5} position={[-0.1, 0.76, 0]} />}
+        <Cut art={cloudArt(0, true)} w={2.5} h={1.1} position={[-0.1, 0.28, 0.1]} />
+      </group>
+      {/* the two lines sit at slightly different depths, so they drift apart as you fly in */}
+      <group name="m:quote">
+        <Label label={t.q1} w={2.1} position={[0, -0.4, 0.3]} />
+        <Label label={t.q2} w={1.25} position={[0.06, -0.58, 0]} />
+      </group>
     </group>
   );
 }
 
-/** Section 2 at 37.0 s: title 36-68% x / 9-15% y; three tilted cards, the middle one higher. */
+/** Section 2 at 37.0 s: title 36-68% x / 9-15% y; cards 30-43 / 44-58 / 58-71% x, the middle one highest. */
 const HIGHLIGHTS = [
-  { label: "CERTS", value: String(certifications.length), x: -1.3, y: 0.9, r: -0.06 },
-  { label: "CODE", value: String(projects.length), x: 0, y: 1.3, r: 0.02 },
-  { label: "APIS", value: "4", x: 1.3, y: 0.6, r: 0.05 },
+  { label: "CERTS", value: String(certifications.length), x: -2.01, y: 1.33, r: -0.07 },
+  { label: "CODE", value: String(projects.length), x: 0.15, y: 1.98, r: 0.03 },
+  { label: "APIS", value: "4", x: 2.16, y: 0.86, r: 0.06 },
 ];
 
 function Highlight({ i }: { i: number }) {
@@ -105,81 +109,83 @@ function Highlight({ i }: { i: number }) {
     g.current.scale.setScalar(g.current.scale.x + ((hover ? 1.08 : 1) - g.current.scale.x) * k);
   });
   return (
-    <group position={[h.x, h.y, Z[1] + (i === 1 ? -0.3 : 0)]}>
-      <group ref={g} {...bind}><Card map={t} w={1.1} h={1.24} /></group>
+    <group position={[h.x, h.y, Z[1]]} name={`m:${h.label}`}>
+      <group ref={g} {...bind}><Card map={t} w={1.6} h={1.7} /></group>
     </group>
   );
 }
 
-function Island({ x, y, z, size, label, tag, seed }: { x: number; y: number; z: number; size: number; label: string; tag: string; seed: number }) {
-  const geo = useMemo(() => {
-    const pts = [new THREE.Vector2(0, -1.1), new THREE.Vector2(0.5, -0.6), new THREE.Vector2(0.9, -0.15), new THREE.Vector2(1.1, 0), new THREE.Vector2(0.001, 0.02)];
-    const g = new THREE.LatheGeometry(pts, 9);
-    const r = rng(seed);
-    const p = g.attributes.position;
-    for (let k = 0; k < p.count; k++) p.setXYZ(k, p.getX(k) * (0.85 + r() * 0.3), p.getY(k), p.getZ(k) * (0.85 + r() * 0.3));
-    g.computeVertexNormals();
-    return g;
-  }, [seed]);
-  const l = useMemo(() => bubbleTex(label, { size: 220, w: 1600, h: 400 }), [label]);
-  const tg = useMemo(() => textTex([tag], { size: 60, w: 900, h: 120 }), [tag]);
+function Island({ k, x, y, w, label, tag }: { k: 0 | 1; x: number; y: number; w: number; label: string; tag: string }) {
+  const l = useMemo(() => labelTex(label, { size: 200, bubble: true, track: 14 }), [label]);
+  const tg = useMemo(() => labelTex(tag, { size: 72, font: FONT_SIGN, halo: true }), [tag]);
   const { hover, bind } = useHover();
   const g = useRef<THREE.Group>(null!);
-  useFrame(({ clock }) => { if (!reduced) g.current.position.y = y + Math.sin(clock.elapsedTime * 0.7 + seed) * 0.12; });
+  useFrame(({ clock }) => { if (!reduced) g.current.position.y = y + Math.sin(clock.elapsedTime * 0.7 + k * 2) * 0.06; });
   return (
-    <group ref={g} position={[x, y, z]} scale={size} {...bind}>
-      <Sk geometry={geo} color="#a3b18a" level={hover ? 1 : 0} outline={30} />
-      <Sk geometry={box(2.0, 0.08, 1.6)} position={[0, 0.02, 0]} color="#7fb069" level={hover ? 1 : 0} outline={false} />
-      <Card map={l} w={2.2} h={0.55} position={[0, 0.5, 0.3]} />
-      <Card map={tg} w={1.4} h={0.19} position={[0, -0.3, 1.05]} />
+    <group ref={g} position={[x, y, Z[2]]} {...bind} name={`m:island${k}`}>
+      <Cut art={islandArt(k)} w={w} h={w} level={hover ? 1 : 0} />
+      <Label label={l} w={w * 0.42} position={[-w * 0.02, -w * 0.08, 0.05]} />
+      <Label label={tg} w={w * 0.4} position={[-w * 0.02, -w * 0.22, 0.05]} />
     </group>
   );
 }
 
-const SKILL_STICKERS = [5, 4, 2, 3, 1, 8, 6, 7, 11, 9];
 
+/** Section 4 at 40.5 s: balloons over 2-98% x / 5-62% y. */
 function Balloon({ i }: { i: number }) {
   const b = useMemo(() => {
-    const r = rng(200 + i);
-    return { x: (i % 5 - 2) * 2.4 + (r() - 0.5) * 0.8, y: (i < 5 ? 1.6 : -0.2) + (r() - 0.5) * 0.9, z: Z[3] + (r() - 0.5) * 3, s: 0.75 + r() * 0.5 };
+    const r = rng(200 + i * 7);
+    return { x: ((i % 5) - 2) * 3.0 + (r() - 0.5) * 1.1, y: (i < 5 ? 2.55 : 0.55) + (r() - 0.5) * 0.9, z: Z[3] + (r() - 0.5) * 2, s: 1.0 + r() * 0.35 };
   }, [i]);
-  const colors = ["#ff8fa3", "#8ecae6", "#ffd166", "#a7c957", "#cdb4db", "#f4a261", "#90e0ef", "#e5989b", "#b5e48c", "#ffafcc"];
-  const [l, bg, fg] = STICKERS[SKILL_STICKERS[i]];
-  const sticker = useMemo(() => stickerTex(l, bg, fg), [l, bg, fg]);
-  const geo = useMemo(() => new THREE.SphereGeometry(0.42, 14, 12).scale(1, 1.18, 1), []);
+  const small = usePortrait();
+  const art = useMemo(() => balloonArt(i, SKILL_STICKERS[i]), [i]);
   const { hover, bind } = useHover();
   const g = useRef<THREE.Group>(null!);
   const up = useRef(0);
   useFrame(({ clock }, dt) => {
     up.current += ((hover ? 0.25 : 0) - up.current) * (1 - Math.exp(-6 * Math.min(dt, 0.05)));
     const t = clock.elapsedTime;
-    g.current.position.set(b.x, b.y + up.current + (reduced ? 0 : Math.sin(t * 0.9 + i) * 0.12), b.z);
-    g.current.rotation.z = reduced ? 0 : Math.sin(t * 0.7 + i) * 0.08;
+    g.current.position.set(b.x * (small ? 0.46 : 1), (small ? b.y * 1.2 - 0.9 + (i % 2) * 0.7 : b.y) + up.current + (reduced ? 0 : Math.sin(t * 0.9 + i) * 0.12), b.z);
+    g.current.rotation.z = reduced ? 0 : Math.sin(t * 0.7 + i) * 0.06;
   });
-  return (
-    <group ref={g} scale={b.s} {...bind}>
-      <Sk geometry={geo} color={colors[i]} level={hover ? 1 : 0} outline={false} />
-      <Card map={sticker} w={0.42} h={0.42} position={[0, 0.02, 0.44]} opacity={0.5 + (hover ? 0.5 : 0)} />
-      <Sk geometry={box(0.012, 0.9, 0.012)} position={[0, -0.95, 0]} rotation={[0, 0, 0.08]} color="#444" outline={false} />
-    </group>
-  );
+  return <group ref={g} scale={b.s * (small ? 0.85 : 1)} {...bind} name="m:balloons"><Cut art={art} w={1.1} h={2.2} position={[0, -0.3, 0]} level={hover ? 1 : 0} /></group>;
+}
+
+/** A stop of the flight. Hidden until the camera is close, so it never shows through the stop before it. */
+function Stop({ i, children }: { i: number; children: React.ReactNode }) {
+  const g = useRef<THREE.Group>(null!);
+  useFrame(({ camera, size }) => { const d = camera.position.z - Z[i]; g.current.visible = d > 1.5 && d < (size.width / size.height < 0.8 ? 25.5 : 22.5); });
+  return <group ref={g}>{children}</group>;
 }
 
 export function About() {
+  const small = usePortrait();
   return (
     <group position={[ROOM_X.about, 0, 0]}>
       <Clouds />
       <PaperPlane />
-      <Intro />
-      <Heading text="HIGHLIGHTS" y={2.4} z={Z[1] - 0.5} w={2.85} />
-      {HIGHLIGHTS.map((_, i) => <Highlight key={i} i={i} />)}
-      {/* Section 3 at 38.6 s: title at 24% y, two islands: the left one smaller (farther), the right one bigger */}
-      <Heading text="JOURNEY" y={2.2} z={Z[2] - 0.5} w={2.6} sub="B.Tech IT @ St. Joseph's · Class of 2026" />
-      <Island x={-1.6} y={0.6} z={Z[2] - 0.8} size={0.75} label="SJIT" tag="2022 - 2026" seed={3} />
-      <Island x={1.3} y={0.7} z={Z[2] + 0.4} size={1.0} label="KIAQ" tag="MERN · NOW" seed={4} />
-      {/* Section 4: subtitle under the title, balloons scattered across the whole width */}
-      <Heading text="SKILLS" y={3.3} z={Z[3] - 0.5} w={2.6} sub="React · Node.js · Express · MongoDB · SQL" />
-      {SKILL_STICKERS.map((_, i) => <Balloon key={i} i={i} />)}
+      <Stop i={0}><Intro /></Stop>
+      <Stop i={1}>
+        <Heading name="highlights" text="HIGHLIGHTS" x={0.3} y={3.85} z={Z[1]} w={4.7} />
+        {HIGHLIGHTS.map((_, i) => <Highlight key={i} i={i} />)}
+      </Stop>
+      {/* section 3 at 38.6 s: title at 21-29% y; the left island is smaller, the right one bigger */}
+      <Stop i={2}>
+        <Heading name="journey" text="JOURNEY" x={0.15} y={2.8} z={Z[2]} w={3.2} sub="B.Tech IT, St. Joseph's · Class of 2026" subY={2.32} subW={3.5} />
+        <Island k={0} x={-2.01} y={0.67} w={1.95} label="SJIT" tag="2022 - 2026" />
+        <Island k={1} x={1.64} y={0.7} w={2.75} label="KIAQ" tag="MERN · NOW" />
+      </Stop>
+      {/* section 4: the title has just passed overhead when the camera stops, its subtitle is the last line at the top */}
+      <Stop i={3}>
+        <Heading name="skills" text="SKILLS" x={0.15} y={small ? 5.35 : 3.3} z={Z[3] + (small ? 0 : 4)} w={2.6} />
+        <SkillsLine />
+        {SKILL_STICKERS.map((_, i) => <Balloon key={i} i={i} />)}
+      </Stop>
     </group>
   );
+}
+
+function SkillsLine() {
+  const t = useMemo(() => labelTex("React · Node.js · Express · MongoDB · SQL", { size: 72, font: FONT_SIGN, color: "#333", halo: true, track: 2 }), []);
+  return <Label label={t} w={5.0} position={[0.15, 4.52, Z[3]]} name="m:skills-sub" />;
 }

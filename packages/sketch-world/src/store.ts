@@ -70,7 +70,8 @@ export const store = {
 type DoorRef = { room: Room; side: -1 | 1; z: number; label: string };
 export const live: {
   hall: number; about: number; carousel: number; pointer: { x: number; y: number };
-  drift: number; frontT: number; approach: number; approachDoor: DoorRef | null; exitDoor: DoorRef | null; snap: boolean;
+  drift: number; frontT: number;
+  /** 1 = hero waits far down the corridor, 0 = in place. */ heroFar: number; approach: number; approachDoor: DoorRef | null; exitDoor: DoorRef | null; snap: boolean;
 } = {
   hall: 0,
   about: 0,
@@ -78,6 +79,7 @@ export const live: {
   pointer: { x: 0, y: 0 },
   drift: 0,
   frontT: 0,
+  heroFar: 1,
   approach: 0,
   approachDoor: null,
   exitDoor: null,

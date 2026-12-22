@@ -40,7 +40,7 @@ export const HINTS: Record<Zone, string> = {
   hall: "Scroll to walk · click a door",
   projects: "Scroll or drag to browse · click a poster",
   experience: "Click a TV to tune in",
-  about: "Scroll to fly up the sky",
+  about: "Scroll to fly on",
   contact: "Click a sign to get in touch",
 };
 
@@ -77,7 +77,11 @@ export async function openFront() {
   store.set({ frontOpen: true });
   live.frontT = 0;
   await new Promise<void>((done) => {
-    gsap.to(live, { frontT: 1, duration: reduced ? 0.01 : 1.9, delay: reduced ? 0 : 0.45, ease: "power2.inOut", onComplete: done });
+    // reel 3.8-4.3 s: leaves open and the camera is through the door in 0.5 s; 4.3-5.6 s: the hero comes up from afar
+    const q = reduced ? 0.01 : 1;
+    gsap.timeline({ onComplete: done })
+      .to(live, { frontT: 0.76, duration: 0.5 * q, ease: "power2.in" })
+      .to(live, { frontT: 1, heroFar: 0, duration: 1.3 * q, ease: "power2.out" });
   });
   live.hall = 0;
   store.set({ hallTarget: 0, hall: 0 });
@@ -95,11 +99,11 @@ export async function enterRoom(room: Room, { animate = true } = {}) {
     sfx("click");
     live.approach = 0;
     live.approachDoor = door;
-    await new Promise<void>((done) => gsap.to(live, { approach: 1, duration: reduced ? 0.01 : 1.05, ease: "power2.in", onComplete: done }));
+    await new Promise<void>((done) => gsap.to(live, { approach: 1, duration: reduced ? 0.01 : 0.85, ease: "power2.in", onComplete: done }));
     sfx("whoosh");
   }
   flash(true);
-  await wait(260);
+  await wait(200);
   live.approach = 0;
   live.approachDoor = null;
   live.snap = true;
@@ -121,7 +125,7 @@ export async function exitRoom({ push = true } = {}) {
   await wait(260);
   const door = DOORS.find((d) => d.room === s.zone)!;
   const p = stopFor(door.z);
-  live.hall = p;
+  live.hall = p; live.heroFar = 0;
   live.exitDoor = door;
   live.snap = true;
   store.set({ hall: p, hallTarget: p });
@@ -136,7 +140,7 @@ export async function goTo(zone: Zone) {
   const s = store.get();
   if (zone === s.zone) return;
   if (zone === "hall" || zone === "front") { if (s.zone !== "hall" && s.zone !== "front") await exitRoom(); return; }
-  if (s.zone === "front") { store.set({ frontOpen: true }); live.frontT = 1; setZone("hall", false); }
+  if (s.zone === "front") { store.set({ frontOpen: true }); live.frontT = 1; live.heroFar = 0; setZone("hall", false); }
   if (s.zone !== "hall" && s.zone !== "front") await exitRoom({ push: false });
   await enterRoom(zone, { animate: false });
 }
@@ -148,7 +152,7 @@ export function initHistory() {
     if (!room && z !== "hall" && z !== "front") exitRoom({ push: false });
     else if (room && room !== z) {
       if (z !== "hall" && z !== "front") exitRoom({ push: false }).then(() => enterRoom(room, { animate: false }));
-      else { if (z === "front") { store.set({ frontOpen: true }); live.frontT = 1; } enterRoom(room, { animate: false }); }
+      else { if (z === "front") { store.set({ frontOpen: true }); live.frontT = 1; live.heroFar = 0; } enterRoom(room, { animate: false }); }
     }
   };
   addEventListener("popstate", onPop);

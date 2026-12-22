@@ -16,10 +16,21 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /></noscript>
   </head>
   <body>
+    <!-- Paper loader before any script arrives, so the 3D view never flashes the dark text theme -->
+    <div id="boot" hidden><style>html.sketch,html.sketch body{background:#f7f4ec}#boot:not([hidden]){position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#f3efe3;color:#232323;font:22px "Gochi Hand",cursive}#boot b{width:96px;height:96px;border:2.5px dashed #232323;border-radius:50%;display:grid;place-items:center;font-weight:400}#boot p{position:absolute;bottom:12vh;margin:0 24px;text-align:center;max-width:32ch}</style><b>0%</b><p>Raja Sudarsan, MERN stack developer. Unfolding the sketchbook.</p></div>
+    <script>
+      (function () {
+        var q = new URLSearchParams(location.search).get("view"), v = q;
+        try { v = q || sessionStorage.getItem("view"); } catch (e) {}
+        if (v !== "text" && (v === "world" || !matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+          document.documentElement.classList.add("sketch"); document.getElementById("boot").hidden = false;
+        }
+      })();
+    </script>
     <script>
       (function () {
         var d = document.documentElement;
-        if (matchMedia("(pointer: coarse)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (d.classList.contains("sketch") || matchMedia("(pointer: coarse)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         d.classList.add("swarm-on");
         setTimeout(function () { if (!window.__swarmReady) d.classList.remove("swarm-on"); }, 7000);
       })();

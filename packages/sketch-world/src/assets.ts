@@ -1,5 +1,10 @@
 import * as THREE from "three";
-import { brickPair, doorPair, hatchTex, paperTex, planksPair, wavesPair, railingPair, type Pair } from "./textures";
+import gochi from "@fontsource/gochi-hand/files/gochi-hand-latin-400-normal.woff2?url";
+import patrick from "@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2?url";
+import luckiest from "@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2?url";
+import caveat from "@fontsource/caveat/files/caveat-latin-600-normal.woff2?url";
+import nunito from "@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url";
+import { brickPair, hatchTex, paperTex, planksPair, wavesPair, railingPair, type Pair } from "./textures";
 
 type Assets = {
   blank: THREE.Texture;
@@ -7,8 +12,6 @@ type Assets = {
   paper: THREE.Texture;
   brick: Pair;
   planks: Pair;
-  door: Pair;
-  doorStickers: Pair;
   waves: Pair;
   railing: Pair;
 };
@@ -16,31 +19,23 @@ type Assets = {
 let A: Assets | null = null;
 const cache = new Map<string, unknown>();
 
-export const FONTS = ["Gochi Hand", "Patrick Hand", "Luckiest Guy", "Caveat"];
+/** Fonts ship with the site (Open Font License), so the lettering never depends on a third-party server. */
+const FONT_FILES: [string, string, string][] = [
+  ["Gochi Hand", gochi, "400"], ["Patrick Hand", patrick, "400"], ["Luckiest Guy", luckiest, "400"], ["Caveat", caveat, "600"],
+];
 
-/** Wait for the hand-drawn fonts so canvas text uses them, then draw the shared textures. */
-const FONT_CSS = "https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gochi+Hand&family=Luckiest+Guy&family=Patrick+Hand&display=swap";
-
-function loadFontCss() {
-  return new Promise<void>((res) => {
-    if (document.querySelector(`link[data-sketch-fonts]`)) return res();
-    const l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = FONT_CSS; l.dataset.sketchFonts = "1";
-    l.onload = () => res(); l.onerror = () => res();
-    document.head.appendChild(l);
-    setTimeout(res, 3000);
-  });
+function loadFont([name, url, weight]: [string, string, string]) {
+  const face = new FontFace(name, `url(${url}) format("woff2")`, { weight, display: "swap" });
+  document.fonts.add(face);
+  return face.load().then(() => undefined, () => undefined);
 }
 
 export async function prepareAssets(onProgress: (p: number) => void) {
-  await loadFontCss();
   let done = 0;
-  const step = () => onProgress(++done / (FONTS.length + 2));
-  await Promise.all(
-    FONTS.map((f) =>
-      Promise.race([document.fonts.load(`40px "${f}"`), new Promise((r) => setTimeout(r, 2500))]).finally(step),
-    ),
-  );
+  const step = () => onProgress(++done / (FONT_FILES.length + 2));
+  // every canvas label is drawn once, so wait for the real lettering first (10 s cap for a broken connection)
+  await Promise.race([Promise.all(FONT_FILES.map((f) => loadFont(f).then(step))), new Promise((r) => setTimeout(r, 10000))]);
+  void loadFont(["Nunito", nunito, "200 1000"]); // detail cards only: not worth waiting for
   await new Promise((r) => requestAnimationFrame(r));
   assets();
   step();
@@ -58,8 +53,6 @@ export function assets(): Assets {
     paper: paperTex(),
     brick: brickPair(),
     planks: planksPair(),
-    door: doorPair(false),
-    doorStickers: doorPair(true),
     waves: wavesPair(),
     railing: railingPair(),
   };

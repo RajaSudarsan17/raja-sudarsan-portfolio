@@ -1,6 +1,7 @@
 // Every texture in the sketchbook world is drawn here on a 2D canvas at start-up.
 // Nothing is downloaded, so there is no third-party art and no texture weight.
 import * as THREE from "three";
+import { cached } from "./assets";
 
 export const FONT_SIGN = "'Gochi Hand', 'Patrick Hand', cursive";
 export const FONT_HAND = "'Patrick Hand', 'Gochi Hand', cursive";
@@ -79,19 +80,22 @@ function hatchRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
 
 // ---------- shared surface textures ----------
 
+/** R = paper grain, G = tileable two-octave noise that shapes the watercolour edge. */
 export function paperTex() {
-  const { c, g } = canvas(512, 512);
-  const r = rng(7);
-  g.fillStyle = "#808080"; g.fillRect(0, 0, 512, 512);
-  const img = g.getImageData(0, 0, 512, 512);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = 128 + (r() - 0.5) * 34;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+  const S = 512, data = new Uint8Array(S * S * 4), r = rng(7);
+  const lattice = (n: number) => { const v = Float32Array.from({ length: n * n }, () => r()); return (x: number, y: number) => {
+    const fx = (x / S) * n, fy = (y / S) * n, ix = Math.floor(fx), iy = Math.floor(fy), a = fx - ix, b = fy - iy;
+    const u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b), at = (p: number, q: number) => v[(q % n) * n + (p % n)];
+    return (at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - w) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * w;
+  }; };
+  const big = lattice(16), small = lattice(56);
+  for (let y = 0, k = 0; y < S; y++) for (let x = 0; x < S; x++, k += 4) {
+    data[k] = 128 + (r() - 0.5) * 34; data[k + 1] = 255 * (big(x, y) * 0.7 + small(x, y) * 0.3); data[k + 3] = 255;
   }
-  g.putImageData(img, 0, 0);
-  g.globalAlpha = 0.08; g.strokeStyle = "#fff";
-  for (let i = 0; i < 160; i++) { g.beginPath(); const x = r() * 512, y = r() * 512; g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 40, y + (r() - 0.5) * 40); g.stroke(); }
-  return toTex(c, true);
+  const t = new THREE.DataTexture(data, S, S);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
 }
 
 /** R = single diagonal hatch, G = cross hatch, B = dense. Sampled in screen space. */
@@ -153,20 +157,6 @@ export function planksPair() {
   }, 512, 512, true);
 }
 
-export function doorPair(stickers = false) {
-  return pair((g, paint, w, h) => {
-    const r = rng(stickers ? 21 : 23);
-    if (paint) { g.fillStyle = C.wood; g.fillRect(0, 0, w, h); }
-    for (let k = 0; k < 40; k++) {
-      const x = r() * w;
-      pencil(g, [[x, 0], [x + (r() - 0.5) * 8, h]], r, { w: 1, color: paint ? "#a86f36" : "#c3c3bf", passes: 1, jit: 2 });
-    }
-    rectLine(g, 18, 18, w - 36, h * 0.42, r, { w: 3, color: paint ? C.woodDark : C.ink });
-    rectLine(g, 18, h * 0.5, w - 36, h * 0.46, r, { w: 3, color: paint ? C.woodDark : C.ink });
-    rectLine(g, 4, 4, w - 8, h - 8, r, { w: 4, color: C.ink });
-  }, 256, 512);
-}
-
 export function wavesPair() {
   return pair((g, paint, w, h) => {
     const r = rng(31);
@@ -184,7 +174,7 @@ export function wavesPair() {
 
 // ---------- labels, signs, stickers ----------
 
-export function signTex(text: string, opts: { w?: number; h?: number; size?: number; paint?: boolean; board?: boolean } = {}) {
+function signTexRaw(text: string, opts: { w?: number; h?: number; size?: number; paint?: boolean; board?: boolean } = {}) {
   const { w = 512, h = 160, size = 72, paint = false, board = true } = opts;
   const { c, g } = canvas(w, h);
   const r = rng(text.length * 13 + (paint ? 1 : 0));
@@ -209,54 +199,60 @@ export function textTex(lines: string[], opts: { w?: number; h?: number; size?: 
   return toTex(c);
 }
 
-/** Outlined bubble letters, white inside with a double pencil outline. */
-export function bubbleTex(text: string, opts: { w?: number; h?: number; size?: number } = {}) {
-  const { w = 2048, h = 512, size = 300 } = opts;
-  const { c, g } = canvas(w, h);
-  g.textAlign = "center"; g.textBaseline = "middle"; g.font = `${size}px ${FONT_BUBBLE}`;
-  g.lineJoin = "round";
-  g.strokeStyle = C.ink; g.lineWidth = 26; g.strokeText(text, w / 2 + 6, h / 2 + 18, w - 80);
-  g.fillStyle = "#fff"; g.lineWidth = 14; g.strokeStyle = C.ink;
-  g.strokeText(text, w / 2, h / 2 + 10, w - 80); g.fillText(text, w / 2, h / 2 + 10, w - 80);
-  g.strokeStyle = "#fff"; g.lineWidth = 3; g.globalAlpha = 0.8; g.strokeText(text, w / 2 - 3, h / 2 + 7, w - 80); g.globalAlpha = 1;
-  return toTex(c);
+export type LabelTex = { tex: THREE.CanvasTexture; aspect: number };
+
+/** Lettering cropped to its own width. `bubble` = white letters with a heavy ink outline. */
+function labelTexRaw(text: string, opts: { size?: number; font?: string; color?: string; track?: number; bubble?: boolean; halo?: boolean } = {}): LabelTex {
+  const { size = 72, font = FONT_HAND, color = C.ink, track = 0, bubble = false, halo = false } = opts;
+  const f = `${size}px ${bubble ? FONT_BUBBLE : font}`;
+  const m = canvas(8, 8).g; m.font = f;
+  const chars = [...text], ws = chars.map((ch) => m.measureText(ch).width + track);
+  const pad = Math.ceil(size * (halo ? 0.18 : bubble ? 0.1 : 0.03));
+  const { c, g } = canvas(Math.ceil(ws.reduce((x, y) => x + y, 0) - track) + pad * 2, Math.ceil(size * (bubble ? 1 : 1.25)));
+  g.font = f; g.textAlign = "left"; g.textBaseline = "middle"; g.lineJoin = "round";
+  const y0 = c.height / 2 + size * (bubble ? 0.06 : 0.02);
+  const each = (fn: (ch: string, x: number, y: number) => void, dx = 0, dy = 0) => { let x = pad; chars.forEach((ch, i) => { fn(ch, x + dx, y0 + dy + (bubble ? Math.sin(i * 2.1) * size * 0.02 : 0)); x += ws[i]; }); };
+  if (bubble) {
+    g.strokeStyle = C.ink;
+    g.lineWidth = size * 0.11; each((ch, x, y) => g.strokeText(ch, x, y), size * 0.02, size * 0.035);
+    g.fillStyle = "#fff"; g.lineWidth = size * 0.075; each((ch, x, y) => { g.strokeText(ch, x, y); g.fillText(ch, x, y); });
+    g.save(); g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.16; g.strokeStyle = C.ink; g.lineWidth = Math.max(1, size * 0.008);
+    for (let i = 0; i < c.width; i += size * 0.07) { g.beginPath(); g.moveTo(i, c.height); g.lineTo(i + size * 0.3, c.height * 0.62); g.stroke(); }
+    g.restore();
+  } else {
+    if (halo) { g.strokeStyle = C.paper; g.lineWidth = size * 0.34; each((ch, x, y) => g.strokeText(ch, x, y)); }
+    g.fillStyle = color; each((ch, x, y) => g.fillText(ch, x, y));
+  }
+  return { tex: toTex(c), aspect: c.width / c.height };
 }
 
-export function stickerTex(label: string, bg: string, fg = "#111", shape: "circle" | "rect" = "circle") {
-  const s = 128;
-  const { c, g } = canvas(s, s);
-  g.fillStyle = "#fff";
-  if (shape === "circle") { g.beginPath(); g.arc(s / 2, s / 2, 60, 0, Math.PI * 2); g.fill(); g.fillStyle = bg; g.beginPath(); g.arc(s / 2, s / 2, 52, 0, Math.PI * 2); g.fill(); }
-  else { g.fillRect(6, 22, s - 12, s - 44); g.fillStyle = bg; g.fillRect(12, 28, s - 24, s - 56); }
-  g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
-  g.font = `${label.length > 3 ? 30 : 46}px ${FONT_BUBBLE}`;
-  g.fillText(label, s / 2, s / 2 + 3, s - 24);
-  return toTex(c);
+/** One round tech sticker drawn straight onto a door. */
+export function drawSticker(g: CanvasRenderingContext2D, x: number, y: number, r: number, [label, bg, fg]: [string, string, string], tilt = 0) {
+  g.save(); g.translate(x, y); g.rotate(tilt);
+  g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.arc(2, 4, r, 0, 7); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.arc(0, 0, r * 0.86, 0, 7); g.fill();
+  if (label === "\u269b") {
+    g.strokeStyle = fg; g.lineWidth = r * 0.08;
+    for (let k = 0; k < 3; k++) { g.save(); g.rotate((k * Math.PI) / 3); g.beginPath(); g.ellipse(0, 0, r * 0.62, r * 0.24, 0, 0, 7); g.stroke(); g.restore(); }
+    g.fillStyle = fg; g.beginPath(); g.arc(0, 0, r * 0.11, 0, 7); g.fill();
+  } else {
+    g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `${r * (label.length > 2 ? 0.72 : 0.95)}px ${FONT_BUBBLE}`;
+    g.fillText(label, 0, r * 0.08, r * 1.5);
+  }
+  g.restore();
 }
 
 export const STICKERS: [string, string, string][] = [
-  ["JS", "#f7df1e", "#111"], ["TS", "#3178c6", "#fff"], ["⚛", "#20232a", "#61dafb"], ["node", "#6cc24a", "#fff"],
+  ["JS", "#f7df1e", "#111"], ["TS", "#3178c6", "#fff"], ["\u269b", "#20232a", "#61dafb"], ["node", "#6cc24a", "#fff"],
   ["Ex", "#ffffff", "#111"], ["Mg", "#13aa52", "#fff"], ["SQL", "#e5484d", "#fff"], ["Py", "#3776ab", "#ffd43b"],
   ["N", "#000000", "#fff"], ["3D", "#ff7a00", "#fff"], ["</>", "#6e56cf", "#fff"], ["Dk", "#2496ed", "#fff"],
 ];
 
 // ---------- drawings ----------
 
-export function silhouetteTex() {
-  const { c, g } = canvas(512, 1024);
-  const r = rng(3);
-  g.fillStyle = "#2a2a2a";
-  g.beginPath(); g.ellipse(256, 170, 78, 92, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.moveTo(150, 330); g.quadraticCurveTo(256, 270, 362, 330); g.lineTo(392, 640); g.lineTo(120, 640); g.closePath(); g.fill();
-  g.fillRect(170, 630, 70, 360); g.fillRect(272, 630, 70, 360);
-  g.strokeStyle = "#fff"; g.globalAlpha = 0.25;
-  for (let i = 0; i < 60; i++) { const x = 130 + r() * 260, y = 300 + r() * 680; pencil(g, [[x, y], [x + 30, y - 30]], r, { w: 2, color: "#fff", passes: 1 }); }
-  g.globalAlpha = 1;
-  return toTex(c);
-}
-
-export function doodleTex(kind: "star" | "circle" | "plane" | "arrowL" | "arrowR" | "spark" | "frame1" | "frame2" | "frame3" | "infinity" | "mug" | "flow" | "branch") {
-  const big = kind.startsWith("frame") || kind === "flow";
+function doodleTexRaw(kind: "star" | "circle" | "plane" | "down" | "spark" | "frame1" | "frame2" | "frame3" | "infinity" | "branch") {
+  const big = kind.startsWith("frame");
   const { c, g } = canvas(big ? 512 : 256, big ? 384 : 256);
   const W = c.width, H = c.height;
   const r = rng(kind.length * 7);
@@ -265,17 +261,10 @@ export function doodleTex(kind: "star" | "circle" | "plane" | "arrowL" | "arrowR
     case "star": { const pts: [number, number][] = []; for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 40 : 100; pts.push([128 + Math.cos(a) * rr, 128 + Math.sin(a) * rr]); } pencil(g, pts, r, o); break; }
     case "circle": { const pts: [number, number][] = []; for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2.1; pts.push([128 + Math.cos(a) * 80, 128 + Math.sin(a) * 80]); } pencil(g, pts, r, o); g.beginPath(); g.arc(128, 128, 26, 0, 7); g.fillStyle = C.ink; g.fill(); break; }
     case "plane": pencil(g, [[20, 150], [236, 60], [110, 200], [20, 150]], r, o); pencil(g, [[236, 60], [120, 160], [110, 200]], r, o); break;
-    case "arrowL": pencil(g, [[230, 60], [120, 90], [30, 170]], r, o); pencil(g, [[30, 170], [40, 120]], r, o); pencil(g, [[30, 170], [80, 165]], r, o); break;
-    case "arrowR": pencil(g, [[26, 60], [136, 90], [226, 170]], r, o); pencil(g, [[226, 170], [216, 120]], r, o); pencil(g, [[226, 170], [176, 165]], r, o); break;
+    case "down": pencil(g, [[128, 20], [128, 226]], r, { w: 12 }); pencil(g, [[70, 160], [128, 232], [186, 160]], r, { w: 12 }); break;
     case "spark": for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; pencil(g, [[128 + Math.cos(a) * 30, 128 + Math.sin(a) * 30], [128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90]], r, o); } break;
     case "infinity": { const pts: [number, number][] = []; for (let i = 0; i <= 60; i++) { const t = (i / 60) * Math.PI * 2; pts.push([128 + 100 * Math.cos(t) / (1 + Math.sin(t) ** 2), 128 + 100 * Math.sin(t) * Math.cos(t) / (1 + Math.sin(t) ** 2)]); } pencil(g, pts, r, { w: 10, color: "#3a63c9" }); break; }
-    case "mug": rectLine(g, 60, 80, 110, 140, r, o); pencil(g, [[170, 110], [215, 120], [215, 170], [170, 180]], r, o); g.font = `40px ${FONT_SIGN}`; g.fillStyle = C.ink; g.textAlign = "center"; g.fillText("FUEL", 115, 160); pencil(g, [[90, 60], [100, 30]], r, { w: 2 }); pencil(g, [[125, 62], [135, 28]], r, { w: 2 }); break;
     case "branch": pencil(g, [[60, 220], [60, 40]], r, o); pencil(g, [[60, 150], [190, 70]], r, o); [[60, 40], [60, 220], [190, 70]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 16, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 4; g.strokeStyle = C.ink; g.stroke(); }); break;
-    case "flow": {
-      g.font = `54px ${FONT_SIGN}`; g.fillStyle = C.ink; g.textAlign = "center";
-      [["IDEA", 70], ["API", 190], ["DEPLOY", 310]].forEach(([t, y], i) => { rectLine(g, 140, (y as number) - 46, 232, 76, r, o); g.fillText(t as string, 256, (y as number) + 10); if (i < 2) { pencil(g, [[256, (y as number) + 32], [256, (y as number) + 72]], r, o); pencil(g, [[244, (y as number) + 60], [256, (y as number) + 72], [268, (y as number) + 60]], r, o); } });
-      break;
-    }
     default: {
       // wall frames with a scribbled picture
       g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
@@ -289,44 +278,15 @@ export function doodleTex(kind: "star" | "circle" | "plane" | "arrowL" | "arrowR
   return toTex(c);
 }
 
-export function leafTex() {
-  const { c, g } = canvas(256, 256);
-  const r = rng(9);
-  g.fillStyle = "#fff";
-  g.beginPath(); g.moveTo(128, 240); g.bezierCurveTo(10, 160, 40, 30, 128, 12); g.bezierCurveTo(216, 30, 246, 160, 128, 240); g.fill();
-  pencil(g, [[128, 240], [40, 150], [70, 50], [128, 12], [186, 50], [216, 150], [128, 240]], r, { w: 4 });
-  pencil(g, [[128, 240], [128, 30]], r, { w: 2 });
-  for (let i = 0; i < 6; i++) { const y = 60 + i * 30; pencil(g, [[128, y + 20], [128 - 50 + i * 4, y]], r, { w: 1.5 }); pencil(g, [[128, y + 20], [128 + 50 - i * 4, y]], r, { w: 1.5 }); }
-  return toTex(c);
-}
-
-export function cloudTex(paint = false) {
-  const { c, g } = canvas(512, 256);
-  const r = rng(paint ? 41 : 43);
-  const bumps = [[130, 150, 70], [210, 110, 80], [300, 120, 70], [370, 155, 60], [250, 170, 70]];
-  g.fillStyle = paint ? "#ffffff" : C.cloud;
-  bumps.forEach(([x, y, rr]) => { g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); });
-  g.fillRect(120, 150, 270, 70);
-  const outline: [number, number][] = [];
-  for (let i = 0; i <= 80; i++) {
-    const a = (i / 80) * Math.PI * 2;
-    const x = 255 + Math.cos(a) * 190, y = 155 + Math.sin(a) * 75;
-    const bump = Math.abs(Math.sin(a * 4)) * 22;
-    outline.push([255 + (x - 255) * (1 + bump / 190), y - (a > Math.PI ? bump : 0)]);
-  }
-  pencil(g, outline, r, { w: 4 });
-  return toTex(c);
-}
-
-export function skylineTex(paint = false) {
+function skylineTexRaw(paint = false) {
   const W = 2048, H = 768;
   const { c, g } = canvas(W, H);
   const r = rng(51);
-  g.fillStyle = paint ? "#f3dcc0" : C.paper; g.fillRect(0, 0, W, H);
-  if (paint) { const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#f8c9a0"); grad.addColorStop(0.6, "#f6e3c8"); g.fillStyle = grad; g.fillRect(0, 0, W, H); }
   for (let x = 0; x < W; x += 30 + r() * 70) {
     const bw = 40 + r() * 90, bh = 120 + r() * 360;
-    if (paint) { g.fillStyle = r() > 0.5 ? "#c9b8a6" : "#b7a693"; g.fillRect(x, H - bh, bw, bh); }
+    const tone = r() > 0.5;
+    g.fillStyle = paint ? (tone ? "#d8c3ad" : "#c3ae9a") : "#f9f7f0"; g.fillRect(x, H - bh, bw, bh);
+    if (!paint && tone) hatchRect(g, x + bw * 0.6, H - bh, bw * 0.4, bh, r, 9, "#b5b3ac");
     rectLine(g, x, H - bh, bw, bh, r, { w: 2, color: "#6b6b6b", passes: 1 });
     for (let wy = H - bh + 14; wy < H - 20; wy += 22) for (let wx = x + 8; wx < x + bw - 10; wx += 16) if (r() > 0.45) { g.fillStyle = paint && r() > 0.6 ? "#ffd56b" : "#9a9a96"; g.fillRect(wx, wy, 6, 9); }
     if (r() > 0.85) { pencil(g, [[x + bw / 2, H - bh], [x + bw / 2, H - bh - 120]], r, { w: 2, color: "#6b6b6b" }); pencil(g, [[x + bw / 2 - 60, H - bh - 110], [x + bw / 2 + 80, H - bh - 110]], r, { w: 2, color: "#6b6b6b" }); }
@@ -347,7 +307,7 @@ export function railingPair() {
 
 export type PosterInfo = { name: string; kicker: string; year: string; stack: string[] };
 
-export function posterPair(p: PosterInfo, i: number) {
+function posterPairRaw(p: PosterInfo, i: number) {
   const palette = ["#ffb4a2", "#b5e2fa", "#c7f9cc", "#ffe66d", "#d0b8ff", "#ffd6a5"];
   return pair((g, paint, w, h) => {
     const r = rng(70 + i);
@@ -378,22 +338,7 @@ export function posterPair(p: PosterInfo, i: number) {
   }, 384, 512);
 }
 
-export function tvScreenTex(title: string, sub: string, i: number) {
-  const { c, g } = canvas(512, 384);
-  const r = rng(90 + i);
-  const tint = ["#fde2e4", "#e2ece9", "#fff1e6", "#dfe7fd"][i % 4];
-  g.fillStyle = tint; g.fillRect(0, 0, 512, 384);
-  g.fillStyle = "#ffffffcc"; g.fillRect(20, 20, 472, 40);
-  g.fillStyle = ["#e5484d", "#13aa52", "#ff7a00", "#3178c6"][i % 4]; g.fillRect(340, 28, 140, 24);
-  g.fillStyle = C.ink; g.font = `40px ${FONT_SIGN}`; g.textAlign = "left"; g.fillText(title, 30, 120, 450);
-  g.font = `26px ${FONT_HAND}`; g.fillStyle = "#444"; g.fillText(sub, 30, 160, 450);
-  for (let k = 0; k < 4; k++) { g.fillStyle = ["#ffffff", "#00000014", "#ffffffaa", "#00000010"][k]; g.fillRect(30 + k * 115, 200, 100, 140); rectLine(g, 30 + k * 115, 200, 100, 140, r, { w: 2, passes: 1, color: "#777" }); }
-  // scanlines
-  g.globalAlpha = 0.08; g.fillStyle = "#000"; for (let y = 0; y < 384; y += 4) g.fillRect(0, y, 512, 1); g.globalAlpha = 1;
-  return toTex(c);
-}
-
-export function badgeCardTex(value: string, label: string, i: number) {
+function badgeCardTexRaw(value: string, label: string, i: number) {
   const { c, g } = canvas(320, 360);
   const r = rng(120 + i);
   g.fillStyle = "#fbfaf2"; g.fillRect(6, 6, 308, 348);
@@ -406,3 +351,13 @@ export function badgeCardTex(value: string, label: string, i: number) {
   g.font = `28px ${FONT_HAND}`; g.fillText("VIEW", 160, 312);
   return toTex(c);
 }
+
+// ---------- each drawing is made once and shared ----------
+
+const once = <A extends unknown[], R>(name: string, f: (...a: A) => R) => (...a: A): R => cached(`${name}|${JSON.stringify(a)}`, () => f(...a));
+export const doodleTex = once("doodle", doodleTexRaw);
+export const signTex = once("sign", signTexRaw);
+export const labelTex = once("label", labelTexRaw);
+export const skylineTex = once("skyline", skylineTexRaw);
+export const badgeCardTex = once("badge", badgeCardTexRaw);
+export const posterPair = (p: PosterInfo, i: number): Pair => cached(`poster-${i}`, () => posterPairRaw(p, i));
