@@ -48,6 +48,8 @@ Things I could not see: the real cursor style (only the OS cursor shows), the so
 
 ## 2. Tech
 
+> As built in the cloud (branch `rajasudarsan-reel-rebuild-2026-12-22`): drei was not needed (own Float, hover and text helpers), the text version is `?view=text` instead of `/classic`, and the line boil and inverted-hull outlines were left out (EdgesGeometry ink lines only). `HANDOVER.md` lists what is built and what is left.
+
 - Keep the monorepo (npm workspaces, Vite, React 19, TypeScript, Tailwind 4). New package `packages/sketch-world` holds the whole 3D experience as a lazy chunk.
 - three 0.178, @react-three/fiber 9, @react-three/drei 10 (Text, useCursor, Float, PerformanceMonitor), GSAP 3 (camera timelines; ScrollTrigger not needed because the scene is in a fixed canvas, scroll drives a progress value).
 - No GLTF files needed. All objects are built from primitives (BoxGeometry, ExtrudeGeometry from SVG-like 2D shapes, LatheGeometry) with canvas-generated textures. This keeps the build legal, small (< 450 KB gz for the 3D chunk) and editable.
