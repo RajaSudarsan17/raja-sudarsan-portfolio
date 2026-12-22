@@ -70,7 +70,8 @@ function setZone(zone: Zone, push = true) {
   const visited = zone !== "front" && zone !== "hall" && !s.visited.includes(zone) ? [...s.visited, zone] : s.visited;
   store.set({ zone, hint: HINTS[zone], selected: null, visited });
   document.title = TITLES[zone];
-  if (push && location.pathname !== PATHS[zone]) history.pushState({ zone }, "", PATHS[zone]);
+  // a waiting browser back wins: pushing here would wipe out the page it went to
+  if (push && !popped && location.pathname !== PATHS[zone]) history.pushState({ zone }, "", PATHS[zone]);
 }
 
 function flash(on: boolean) {
@@ -165,6 +166,14 @@ function onPop() {
     if (z !== "hall" && z !== "front") exitRoom({ push: false }).then(() => enterRoom(room, { animate: false }));
     else { if (z === "front") { store.set({ frontOpen: true }); live.frontT = 1; live.heroFar = 0; } enterRoom(room, { animate: false }); }
   }
+}
+
+/** The world opened (again): show the room the address names. */
+export function syncToPath() {
+  const room = roomFromPath(location.pathname), z = store.get().zone;
+  document.title = TITLES[z];
+  if (room) goTo(room);
+  else if (z !== "front") goTo("hall");
 }
 
 export function initHistory() {

@@ -4,8 +4,9 @@ import * as THREE from "three";
 import { certifications, profile, projects } from "@raja/shared";
 import { SKILL_STICKERS, balloonArt, cloudArt, islandArt, personArt } from "../art";
 import { Card, Cut, Label, Sk, useHover, usePortrait, reduced } from "../Sk";
-import { useStore } from "../store";
-import { ROOM_X } from "../nav";
+import { store, useStore } from "../store";
+import { goTo, ROOM_X } from "../nav";
+import { sfx } from "../sound";
 import { badgeCardTex, FONT_SIGN, labelTex, rng } from "../textures";
 
 // The About room is a forward flight on a paper plane (measured from the reel, 33.5 s to 43 s).
@@ -61,7 +62,7 @@ function Heading({ text, x = 0, y, z, w, sub, subY = 0, subW = 3, name }: { text
 
 /** Section 1 at 34.5 s from 10 m: name 38-60% x / 30-33% y, role under it, portrait on cloud 41-58% x / 37-55% y, quote 57-60% y. */
 function Intro() {
-  const photo = useStore((s) => s.photo);
+  const photo = useStore((s) => s.photo), small = usePortrait();
   const t = useMemo(() => ({
     name: labelTex(profile.name.toUpperCase(), { size: 200, bubble: true, track: 20 }),
     role: labelTex(`(${profile.title.toLowerCase()})`, { size: 64, font: FONT_SIGN, color: "#444" }),
@@ -84,7 +85,7 @@ function Intro() {
         <Cut art={cloudArt(0, true)} w={2.5} h={1.1} position={[-0.1, 0.28, 0.1]} />
       </group>
       {/* the two lines sit at slightly different depths, so they drift apart as you fly in */}
-      <group name="m:quote">
+      <group name="m:quote" scale={small ? 1.55 : 1} position={[0, small ? 0.2 : 0, 0]}>
         {/* quote marks hang outside the lines, so the words stay centred */}
         <Label label={t.open} w={0.05} position={[-1.09, -0.4, 0.3]} />
         <Label label={t.q1} w={2.04} position={[0, -0.4, 0.3]} />
@@ -102,6 +103,12 @@ const HIGHLIGHTS = [
   { label: "APIS", value: "4", x: 2.16, y: 0.86, r: 0.06 },
 ];
 
+/** VIEW on a highlight: the certificates and APIs open a card, the code opens the Projects room. */
+export function openBadge(i: number) {
+  sfx("click");
+  if (i === 1) goTo("projects"); else store.set({ selected: { kind: "badge", index: i } });
+}
+
 function Highlight({ i }: { i: number }) {
   const h = HIGHLIGHTS[i];
   const t = useMemo(() => badgeCardTex(h.value, h.label, i), [h.value, h.label, i]);
@@ -115,7 +122,7 @@ function Highlight({ i }: { i: number }) {
   });
   return (
     <group position={[h.x, h.y, Z[1]]} name={`m:${h.label}`}>
-      <group ref={g} {...bind}><Card map={t} w={1.6} h={1.7} /></group>
+      <group ref={g} {...bind} onClick={(e) => { e.stopPropagation(); if (e.delta > 10 || e.distance > 18 || store.get().selected) return; openBadge(i); }}><Card map={t} w={1.6} h={1.7} /></group>
     </group>
   );
 }

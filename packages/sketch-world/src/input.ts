@@ -16,7 +16,7 @@ function scrollBy(dy: number) {
   if (s.menu) return;
   if (s.zone === "front") { if (dy > 30 || pull > 60) openFront(); return; }
   if (s.zone === "hall" && !s.opening) store.set({ hallTarget: clamp(s.hallTarget + dy * 0.00045, OUTRO, 1) });
-  if (s.zone === "about") store.set({ aboutTarget: clamp(s.aboutTarget + dy * 0.0006) });
+  if (s.zone === "about" && !s.selected) store.set({ aboutTarget: clamp(s.aboutTarget + dy * 0.0006) });
   if (s.zone === "projects" && !s.selected) store.set({ carouselTarget: s.carouselTarget + dy * 0.004 });
 }
 
@@ -25,7 +25,7 @@ function stepStop(dir: 1 | -1) {
   if (s.zone === "hall") {
     const next = dir > 0 ? STOPS.find((p) => p > s.hallTarget + 0.01) : [...STOPS].reverse().find((p) => p < s.hallTarget - 0.01);
     if (next !== undefined) { input.last = performance.now(); store.set({ hallTarget: next }); }
-  } else if (s.zone === "about") store.set({ aboutTarget: clamp(Math.round(s.aboutTarget * 3 + dir) / 3) });
+  } else if (s.zone === "about" && !s.selected) store.set({ aboutTarget: clamp(Math.round(s.aboutTarget * 3 + dir) / 3) });
   else if (s.zone === "projects") store.set({ carouselTarget: Math.round(s.carouselTarget) + dir });
   else if (s.zone === "front" && dir > 0) openFront();
 }

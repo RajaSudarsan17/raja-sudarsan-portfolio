@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { experiences, profile, projects } from "@raja/shared";
+import { certifications, experiences, profile, projects } from "@raja/shared";
 import { store, useStore, type Room } from "./store";
 import { DOORS, exitRoom, goTo, HINTS, openFront } from "./nav";
 import { channels } from "./scenes/Experience";
 import { LINKS } from "./scenes/Contact";
+import { openBadge } from "./scenes/About";
 import { sfx } from "./sound";
 
 // ---------- loader: crumpled paper that tears along a crack ----------
@@ -88,6 +89,10 @@ function DetailCard() {
   if (sel.kind === "project") {
     const p = projects[sel.index];
     kicker = "Project"; title = p.name; meta = `${p.year} · ${p.kicker}`; body = p.summary; points = p.points.slice(0, 3); chips = p.stack; href = p.href;
+  } else if (sel.kind === "badge") {
+    kicker = "Highlights";
+    if (sel.index === 0) { title = "Certifications"; meta = `${certifications.length} certifications`; points = certifications.map((c) => `${c.name} · ${c.issuer}`); }
+    else { title = "Public APIs"; meta = `${experiences[0].role} · ${experiences[0].company}`; points = experiences[0].points.filter((t) => t.includes("REST APIs")).map((t) => `${t.split("; ")[0]}.`); }
   } else if (sel.index < experiences.length) {
     const e = experiences[sel.index];
     kicker = "Experience"; title = e.company; meta = `${e.role} · ${e.period} · ${e.place}`; points = e.points.slice(0, 2).map((t) => t.split(". ")[0].replace(/\.$/, "") + ".");
@@ -189,6 +194,9 @@ function A11yNav({ onClassic }: { onClassic: () => void }) {
       {zone === "hall" && DOORS.map((d) => <button key={d.room} onClick={() => goTo(d.room)}>Open the {NAMES[d.room]} door</button>)}
       {zone === "projects" && projects.map((p, i) => <button key={p.name} onClick={() => store.set({ selected: { kind: "project", index: i } })}>Inspect {p.name}</button>)}
       {zone === "experience" && channels.map((c, i) => <button key={c.title} onClick={() => store.set({ selected: { kind: "job", index: i } })}>Tune in to {c.title}</button>)}
+      {zone === "about" && <button onClick={() => openBadge(0)}>View certifications</button>}
+      {zone === "about" && <button onClick={() => openBadge(1)}>View the code projects</button>}
+      {zone === "about" && <button onClick={() => openBadge(2)}>View public APIs</button>}
       {zone === "contact" && LINKS.map((l) => <a key={l.label} href={l.href} target={l.href.startsWith("mailto") ? undefined : "_blank"} aria-label={l.href.startsWith("mailto") ? undefined : `${l.label} (opens in a new tab)`} rel="noopener noreferrer">{l.label}</a>)}
     </nav>
   );

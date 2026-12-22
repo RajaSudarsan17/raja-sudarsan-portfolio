@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { loadPhoto, prepareAssets } from "./assets";
 import { store, useStore } from "./store";
 import { HOUSE, ROOM_ART, warm } from "./warm";
-import { goTo, HINTS, initHistory, roomFromPath } from "./nav";
+import { HINTS, initHistory, syncToPath } from "./nav";
 import { bindInput } from "./input";
 import { Rig } from "./Rig";
 import { Hud, Loader } from "./Overlay";
@@ -102,8 +102,7 @@ export default function SketchWorld({ onClassic }: { onClassic: () => void }) {
     setProgress(1);
     sessionStorage.removeItem("retry");
     store.set({ ready: true, hint: HINTS[store.get().zone] });
-    const room = roomFromPath(location.pathname);
-    if (room) goTo(room);
+    syncToPath();
   }, [canvasReady]);
 
   useEffect(() => {
@@ -111,7 +110,7 @@ export default function SketchWorld({ onClassic }: { onClassic: () => void }) {
     if (!el) return;
     const off = bindInput(el);
     const offH = initHistory();
-    return () => { off(); offH(); };
+    return () => { off(); offH(); store.set({ ready: false, menu: false, selected: null }); };
   }, []);
 
   const onMounted = useCallback(() => setMounted(true), []);

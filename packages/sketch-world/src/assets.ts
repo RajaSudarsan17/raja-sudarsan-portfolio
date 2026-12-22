@@ -67,6 +67,7 @@ export function cached<T>(key: string, make: () => T): T {
 
 /** Optional real cut-out photo: drop a transparent PNG at /raja-cutout.png. */
 export function loadPhoto(): Promise<HTMLImageElement | null> {
+  if (!import.meta.env.VITE_HAS_PHOTO) return Promise.resolve(null); // set at build time when the file exists
   return new Promise((res) => {
     const img = new Image();
     img.onload = () => res(img.naturalWidth > 0 ? img : null);

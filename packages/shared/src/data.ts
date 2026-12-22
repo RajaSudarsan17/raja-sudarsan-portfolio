@@ -135,10 +135,10 @@ export const projects = [
     kicker: "React, Three.js, micro-frontends",
     year: "2026",
     summary:
-      "The site you are on: an interactive 3D career island with page routing and a mouse swarm that re-themes per page.",
+      "The site you are on: a hand-drawn 3D sketchbook house whose rooms fill with colour, plus a text version with a 3D career island.",
     points: [
       "React 19 + TypeScript + Vite in an npm-workspaces monorepo.",
-      "Three.js (react-three-fiber) island that flattens into a map on scroll, with clickable buildings that open summary cards and pages.",
+      "Three.js (react-three-fiber) house with a front door, a hallway and four rooms, each with its own page address.",
       "Shared package for data, routing config and the swarm; 3D and swarm load as lazy chunks.",
       "Deployed on Vercel.",
     ],

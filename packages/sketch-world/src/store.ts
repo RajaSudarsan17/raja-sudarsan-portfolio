@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 export type Room = "projects" | "experience" | "about" | "contact";
 export type Zone = "front" | "hall" | Room;
 
-export type Selected = { kind: "project" | "job"; index: number } | null;
+export type Selected = { kind: "project" | "job" | "badge"; index: number } | null;
 
 export type State = {
   ready: boolean;
