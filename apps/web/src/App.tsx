@@ -1,65 +1,48 @@
-import { lazy, Suspense } from "react";
-import { motion } from "motion/react";
-import { pathToKey, swarmThemes } from "@raja/shared";
-import { RouterProvider, useRouter } from "./router";
-import { Header } from "./sections/Header";
-import { Home } from "./sections/Home";
-import { About } from "./sections/About";
-import { Experience } from "./sections/Experience";
-import { Work } from "./sections/Work";
-import { Skills } from "./sections/Skills";
-import { Contact } from "./sections/Contact";
-import { NextPage } from "./sections/NextPage";
+import { lazy, Suspense, useState } from "react";
+import { ErrorBoundary } from "@raja/shared";
 
-// Swarm is a shared micro-frontend: one lazy chunk, re-themed per page.
-const Swarm = lazy(() => import("@raja/shared/swarm"));
+// The sketchbook world (3D house) is the default view; the classic pages are the text version.
+// Each is its own lazy chunk, so a visitor only downloads the one they see.
+const SketchWorld = lazy(() => import("@raja/sketch-world"));
+const Classic = lazy(() => import("./Classic"));
 
-const pages: Record<string, () => React.ReactElement> = {
-  "/about": About,
-  "/experience": Experience,
-  "/work": Work,
-  "/skills": Skills,
-  "/contact": Contact,
-};
+type View = "world" | "text";
 
-function Shell() {
-  const { path, covering } = useRouter();
-  const Page = pages[path] as (() => React.ReactElement) | undefined;
-  const key = pathToKey(Page ? path : "/");
-
-  return (
-    <>
-      <Header />
-      <main key={path}>
-        {Page ? (
-          <>
-            <Page />
-            <NextPage from={path} />
-          </>
-        ) : (
-          <Home />
-        )}
-      </main>
-      {/* Page wipe: covers on leave, lifts on arrive. */}
-      <motion.div
-        aria-hidden
-        className="fixed inset-0 z-[55] bg-accent pointer-events-none"
-        style={{ transformOrigin: covering ? "bottom" : "top" }}
-        initial={false}
-        animate={{ scaleY: covering ? 1 : 0 }}
-        transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-      />
-      <Suspense fallback={null}>
-        <Swarm key={key} agents={swarmThemes[key]} />
-      </Suspense>
-    </>
-  );
+function canWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
 }
 
+function initialView(): View {
+  const q = new URLSearchParams(location.search).get("view");
+  if (q === "text" || q === "world") sessionStorage.setItem("view", q);
+  const saved = sessionStorage.getItem("view");
+  if (!canWebGL()) return "text";
+  if (saved === "text" || saved === "world") return saved;
+  return matchMedia("(prefers-reduced-motion: reduce)").matches ? "text" : "world";
+}
+
+const paper = <div style={{ position: "fixed", inset: 0, background: "#f7f4ec" }} />;
+
 export default function App() {
+  const [view, setView] = useState<View>(initialView);
+  const choose = (v: View) => { sessionStorage.setItem("view", v); setView(v); window.scrollTo(0, 0); };
+  if (view === "world") {
+    return (
+      <ErrorBoundary fallback={<Suspense fallback={null}><Classic onWorld={() => location.reload()} /></Suspense>}>
+        <Suspense fallback={paper}>
+          <SketchWorld onClassic={() => choose("text")} />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
   return (
-    <RouterProvider>
-      <Shell />
-    </RouterProvider>
+    <Suspense fallback={null}>
+      <Classic onWorld={() => choose("world")} />
+    </Suspense>
   );
 }

@@ -1,0 +1,149 @@
+import gsap from "gsap";
+import { live, store, type Room, type Zone } from "./store";
+import { sfx } from "./sound";
+import { reduced } from "./Sk";
+
+// ---------- layout shared by camera and scenes ----------
+export const HALL = { start: 4, length: 50, width: 6, height: 3.4, end: -50 };
+export const camZ = (p: number) => HALL.start - p * HALL.length;
+export const DOORS: { room: Room; side: -1 | 1; z: number; label: string }[] = [
+  { room: "projects", side: -1, z: -12, label: "PROJECTS" },
+  { room: "experience", side: 1, z: -21, label: "EXPERIENCE" },
+  { room: "about", side: -1, z: -30, label: "ABOUT" },
+  { room: "contact", side: 1, z: -39, label: "CONTACT" },
+];
+/** Hall progress where the camera stands in front of a door. */
+export const stopFor = (z: number) => (HALL.start - (z + 4.2)) / HALL.length;
+export const STOPS = [0, ...DOORS.map((d) => stopFor(d.z)), 1];
+export const ROOM_X: Record<Room, number> = { projects: 200, experience: 400, about: 600, contact: 800 };
+export const ABOUT_DEPTH = 27;
+
+export const PATHS: Record<Zone, string> = { front: "/", hall: "/", projects: "/projects", experience: "/experience", about: "/about", contact: "/contact" };
+export function roomFromPath(p: string): Room | null {
+  const s = p.replace(/\/$/, "");
+  if (s === "/projects" || s === "/work") return "projects";
+  if (s === "/experience") return "experience";
+  if (s === "/about" || s === "/skills") return "about";
+  if (s === "/contact") return "contact";
+  return null;
+}
+
+export const HINTS: Record<Zone, string> = {
+  front: "Click the door to come in",
+  hall: "Scroll to walk · click a door",
+  projects: "Scroll or drag to browse · click a poster",
+  experience: "Click a TV to tune in",
+  about: "Scroll to fly up the sky",
+  contact: "Click a sign to get in touch",
+};
+
+const TITLES: Record<Zone, string> = {
+  front: "Raja Sudarsan | MERN Stack Developer",
+  hall: "Raja Sudarsan | MERN Stack Developer",
+  projects: "Projects | Raja Sudarsan",
+  experience: "Experience | Raja Sudarsan",
+  about: "About | Raja Sudarsan",
+  contact: "Contact | Raja Sudarsan",
+};
+
+let busy = false;
+
+function setZone(zone: Zone, push = true) {
+  const s = store.get();
+  const visited = zone !== "front" && zone !== "hall" && !s.visited.includes(zone) ? [...s.visited, zone] : s.visited;
+  store.set({ zone, hint: HINTS[zone], selected: null, visited });
+  document.title = TITLES[zone];
+  if (push && location.pathname !== PATHS[zone]) history.pushState({ zone }, "", PATHS[zone]);
+}
+
+function flash(on: boolean) {
+  store.set({ flash: on });
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 60) : ms));
+
+/** Front door: leaves swing open and the camera glides into the hallway. */
+export async function openFront() {
+  if (busy || store.get().zone !== "front") return;
+  busy = true;
+  sfx("click");
+  store.set({ frontOpen: true });
+  live.frontT = 0;
+  await new Promise<void>((done) => {
+    gsap.to(live, { frontT: 1, duration: reduced ? 0.01 : 1.9, delay: reduced ? 0 : 0.45, ease: "power2.inOut", onComplete: done });
+  });
+  live.hall = 0;
+  store.set({ hallTarget: 0, hall: 0 });
+  setZone("hall");
+  busy = false;
+}
+
+export async function enterRoom(room: Room, { animate = true } = {}) {
+  if (busy) return;
+  busy = true;
+  const s = store.get();
+  if (animate && s.zone === "hall") {
+    const door = DOORS.find((d) => d.room === room)!;
+    store.set({ opening: room, hallTarget: stopFor(door.z) });
+    sfx("click");
+    live.approach = 0;
+    live.approachDoor = door;
+    await new Promise<void>((done) => gsap.to(live, { approach: 1, duration: reduced ? 0.01 : 1.05, ease: "power2.in", onComplete: done }));
+    sfx("whoosh");
+  }
+  flash(true);
+  await wait(260);
+  live.approach = 0;
+  live.approachDoor = null;
+  live.snap = true;
+  if (room === "about") { live.about = 0; store.set({ about: 0, aboutTarget: 0 }); }
+  if (room === "projects") { live.carousel = 0; store.set({ carousel: 0, carouselTarget: 0 }); }
+  store.set({ opening: null });
+  setZone(room);
+  await wait(80);
+  flash(false);
+  busy = false;
+}
+
+export async function exitRoom({ push = true } = {}) {
+  const s = store.get();
+  if (busy || s.zone === "hall" || s.zone === "front") return;
+  busy = true;
+  sfx("whoosh");
+  flash(true);
+  await wait(260);
+  const door = DOORS.find((d) => d.room === s.zone)!;
+  const p = stopFor(door.z);
+  live.hall = p;
+  live.exitDoor = door;
+  live.snap = true;
+  store.set({ hall: p, hallTarget: p });
+  setZone("hall", push);
+  await wait(80);
+  flash(false);
+  busy = false;
+}
+
+/** Jump straight in (deep link, menu). */
+export async function goTo(zone: Zone) {
+  const s = store.get();
+  if (zone === s.zone) return;
+  if (zone === "hall" || zone === "front") { if (s.zone !== "hall" && s.zone !== "front") await exitRoom(); return; }
+  if (s.zone === "front") { store.set({ frontOpen: true }); live.frontT = 1; setZone("hall", false); }
+  if (s.zone !== "hall" && s.zone !== "front") await exitRoom({ push: false });
+  await enterRoom(zone, { animate: false });
+}
+
+export function initHistory() {
+  const onPop = () => {
+    const room = roomFromPath(location.pathname);
+    const z = store.get().zone;
+    if (!room && z !== "hall" && z !== "front") exitRoom({ push: false });
+    else if (room && room !== z) {
+      if (z !== "hall" && z !== "front") exitRoom({ push: false }).then(() => enterRoom(room, { animate: false }));
+      else { if (z === "front") { store.set({ frontOpen: true }); live.frontT = 1; } enterRoom(room, { animate: false }); }
+    }
+  };
+  addEventListener("popstate", onPop);
+  return () => removeEventListener("popstate", onPop);
+}

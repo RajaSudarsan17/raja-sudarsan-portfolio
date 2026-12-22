@@ -1,0 +1,170 @@
+import { useEffect, useMemo, useState } from "react";
+import { experiences, profile, projects } from "@raja/shared";
+import { store, useStore, type Room } from "./store";
+import { DOORS, exitRoom, goTo, openFront } from "./nav";
+import { channels } from "./scenes/Experience";
+import { LINKS } from "./scenes/Contact";
+import { sfx } from "./sound";
+
+// ---------- loader: crumpled paper that tears along a crack ----------
+
+const CRACK: [number, number][] = [[50, -2], [48, 8], [52, 17], [47, 27], [51, 36], [49, 45], [53, 54], [48, 63], [51, 72], [47, 82], [50, 91], [49, 102]];
+const crackPts = CRACK.map(([x, y]) => `${x}% ${y}%`).join(", ");
+const LEFT = `polygon(0% 0%, ${crackPts}, 0% 100%)`;
+const RIGHT = `polygon(100% 0%, ${crackPts}, 100% 100%)`;
+const crackPath = CRACK.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+
+export function Loader({ progress, done, onGone }: { progress: number; done: boolean; onGone: () => void }) {
+  const [tear, setTear] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const a = setTimeout(() => { setTear(true); sfx("tear"); }, 250);
+    const b = setTimeout(onGone, 1250);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [done, onGone]);
+  const pct = Math.round(progress * 100);
+  const half = (side: "l" | "r") => (
+    <div className={`sw-tear sw-tear-${side} ${tear ? "go" : ""}`} style={{ clipPath: side === "l" ? LEFT : RIGHT }}>
+      <svg className="sw-crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+        <path d={crackPath} stroke="#fff" strokeWidth="1.6" fill="none" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 10 }} />
+        <path d={crackPath} stroke="#2a2a2a" fill="none" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 1.6 }} />
+      </svg>
+      <div className="sw-counter" aria-hidden>
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" /></svg>
+        <span>{pct}%</span>
+      </div>
+    </div>
+  );
+  return (
+    <div className="sw-loader" role="progressbar" aria-label="Loading the sketchbook" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      {half("l")}
+      {half("r")}
+    </div>
+  );
+}
+
+// ---------- deckle-edged paper card ----------
+
+function deckle(seed: number) {
+  const pts: string[] = [];
+  const n = 26;
+  const wob = (i: number) => (Math.sin(i * 2.3 + seed) * 0.6 + Math.sin(i * 5.1 + seed * 2) * 0.4) * 1.1;
+  for (let i = 0; i <= n; i++) pts.push(`${(i / n) * 100}% ${1.2 + wob(i)}%`);
+  for (let i = 0; i <= n; i++) pts.push(`${98.6 + wob(i + 40) * 0.8}% ${(i / n) * 100}%`);
+  for (let i = n; i >= 0; i--) pts.push(`${(i / n) * 100}% ${98.8 + wob(i + 80)}%`);
+  for (let i = n; i >= 0; i--) pts.push(`${1.4 + wob(i + 120) * 0.8}% ${(i / n) * 100}%`);
+  return `polygon(${pts.join(", ")})`;
+}
+
+function DetailCard() {
+  const sel = useStore((s) => s.selected);
+  const zone = useStore((s) => s.zone);
+  const clip = useMemo(() => deckle(3), []);
+  if (!sel) return null;
+  let kicker = "", title = "", meta = "", body = "", points: string[] = [], chips: string[] = [], href = "", cta = "";
+  if (sel.kind === "project") {
+    const p = projects[sel.index];
+    kicker = p.kicker; title = p.name; meta = p.year; body = p.summary; points = p.points.slice(0, 4); chips = p.stack; href = p.href; cta = p.cta;
+  } else if (sel.index < experiences.length) {
+    const e = experiences[sel.index];
+    kicker = "Experience"; title = e.company; meta = `${e.role} · ${e.period} · ${e.place}`; points = e.points.slice(0, 3).map((t) => t.split(". ")[0].replace(/\.$/, "") + ".");
+  } else {
+    const p = projects[3];
+    kicker = p.kicker; title = p.name; meta = p.year; body = p.summary; points = p.points.slice(0, 3); href = p.href; cta = p.cta;
+  }
+  void zone;
+  return (
+    <div className="sw-card-wrap" onClick={() => store.set({ selected: null })}>
+      <article className="sw-card" style={{ clipPath: clip }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
+        <button className="sw-x" aria-label="Close" onClick={() => store.set({ selected: null })}>×</button>
+        <p className="sw-kicker">{kicker}</p>
+        <h2>{title}</h2>
+        <p className="sw-meta">{meta}</p>
+        {body && <p className="sw-body">{body}</p>}
+        <ul>{points.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        {chips.length > 0 && <div className="sw-chips">{chips.map((c) => <span key={c}>{c}</span>)}</div>}
+        {href && <a className="sw-open" href={href} target="_blank" rel="noopener noreferrer">{cta || "Open link"} ↗</a>}
+      </article>
+    </div>
+  );
+}
+
+// ---------- HUD ----------
+
+const icon = {
+  menu: <path d="M5 7h14M5 12h14M5 17h14" />,
+  sound: <><path d="M4 10v4h3l5 4V6L7 10z" /><path d="M16 9c1.5 1.5 1.5 4.5 0 6" /></>,
+  mute: <><path d="M4 10v4h3l5 4V6L7 10z" /><path d="M16 9l5 6M21 9l-5 6" /></>,
+  trophy: <><path d="M8 4h8v5a4 4 0 01-8 0z" /><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8" /></>,
+  back: <path d="M15 5l-7 7 7 7" />,
+};
+const Ico = ({ d }: { d: React.ReactNode }) => <svg viewBox="0 0 24 24" aria-hidden>{d}</svg>;
+
+const NAMES: Record<Room, string> = { projects: "Projects", experience: "Experience", about: "About", contact: "Contact" };
+
+export function Hud({ onClassic }: { onClassic: () => void }) {
+  const s = useStore((x) => x);
+  const inRoom = s.zone !== "front" && s.zone !== "hall";
+  return (
+    <>
+      <div className={`sw-flash ${s.flash ? "on" : ""}`} aria-hidden />
+      <div className={`sw-vignette ${s.selected?.kind === "job" ? "on" : ""}`} aria-hidden />
+      <div className="sw-hud">
+        <button className="sw-tag" aria-label="Menu" aria-expanded={s.menu} onClick={() => { sfx("click"); store.set({ menu: !s.menu }); }}><Ico d={icon.menu} /></button>
+        <button className="sw-tag" aria-label={s.muted ? "Turn sound on" : "Turn sound off"} onClick={() => store.set({ muted: !s.muted })}><Ico d={s.muted ? icon.mute : icon.sound} /></button>
+        <button className="sw-tag" aria-label={`Rooms visited: ${s.visited.length} of 4`} onClick={() => store.set({ menu: true })}>
+          <Ico d={icon.trophy} />
+          <em className={s.visited.length === 4 ? "all" : ""}>{s.visited.length}/4</em>
+        </button>
+      </div>
+      {inRoom && (
+        <button className="sw-tag sw-back" aria-label="Back to the hallway" onClick={() => exitRoom()}><Ico d={icon.back} /></button>
+      )}
+      {s.ready && !s.selected && (
+        <div className="sw-hint" aria-live="polite">
+          {s.zone === "projects" ? (
+            <label><input type="checkbox" checked={s.inspect} onChange={(e) => store.set({ inspect: e.target.checked })} /> <b>ART CRITIC</b> <span>paint every poster · {s.hint}</span></label>
+          ) : (
+            <><b>{s.zone === "front" ? "EXPLORE" : s.zone === "hall" ? "WALK" : NAMES[s.zone as Room].toUpperCase()}</b> <span>{s.hint}</span></>
+          )}
+        </div>
+      )}
+      {s.menu && (
+        <div className="sw-card-wrap" onClick={() => store.set({ menu: false })}>
+          <nav className="sw-card sw-menu" style={{ clipPath: deckle(9) }} onClick={(e) => e.stopPropagation()} aria-label="Menu">
+            <button className="sw-x" aria-label="Close menu" onClick={() => store.set({ menu: false })}>×</button>
+            <p className="sw-kicker">Raja Sudarsan · sketchbook</p>
+            <h2>Where to?</h2>
+            <ul className="sw-rooms">
+              <li><button onClick={() => { store.set({ menu: false }); if (s.zone === "front") openFront(); else goTo("hall"); }}>Hallway {s.zone === "hall" ? "·  you are here" : ""}</button></li>
+              {DOORS.map((d) => (
+                <li key={d.room}><button onClick={() => { store.set({ menu: false }); goTo(d.room); }}>{NAMES[d.room]} {s.visited.includes(d.room) ? "✓" : ""}</button></li>
+              ))}
+            </ul>
+            <div className="sw-chips">
+              <a href={profile.resume} download>Resume (PDF)</a>
+              <a href={`mailto:${profile.email}`}>Email</a>
+              <button onClick={onClassic}>Text version</button>
+            </div>
+          </nav>
+        </div>
+      )}
+      <DetailCard />
+      <A11yNav />
+    </>
+  );
+}
+
+/** Keyboard and screen-reader route through the 3D world. */
+function A11yNav() {
+  const zone = useStore((s) => s.zone);
+  return (
+    <nav className="sw-sr" aria-label="Sketchbook controls">
+      {zone === "front" && <button onClick={() => openFront()}>Open the front door</button>}
+      {zone === "hall" && DOORS.map((d) => <button key={d.room} onClick={() => goTo(d.room)}>Open the {NAMES[d.room]} door</button>)}
+      {zone === "projects" && projects.map((p, i) => <button key={p.name} onClick={() => store.set({ selected: { kind: "project", index: i } })}>Inspect {p.name}</button>)}
+      {zone === "experience" && channels.map((c, i) => <button key={c.title} onClick={() => store.set({ selected: { kind: "job", index: i } })}>Tune in to {c.title}</button>)}
+      {zone === "contact" && LINKS.map((l) => <a key={l.label} href={l.href} target={l.href.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer">{l.label}</a>)}
+    </nav>
+  );
+}
