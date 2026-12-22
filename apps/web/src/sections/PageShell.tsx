@@ -6,7 +6,7 @@ type Props = { word: string; n?: string; label: string; heading: string; lead?: 
 /** Common inner-page frame: layered parallax backdrop, scramble heading, content area. */
 export function PageShell({ word, n = "01", label, heading, lead, children }: Props) {
   return (
-    <div className="relative min-h-screen bg-[#0a0a0a] text-white overflow-x-clip">
+    <div className="relative min-h-svh bg-[#0a0a0a] text-white overflow-x-clip">
       <Backdrop word={word} />
       <div className="relative z-10 px-6 md:px-16 pt-36 pb-24">
         <p className="label mb-8 inline-block" data-swarm>
@@ -23,5 +23,5 @@ export function PageShell({ word, n = "01", label, heading, lead, children }: Pr
 }
 
 export function Tag({ children }: { children: ReactNode }) {
-  return <span className="label text-[9px] border border-white/15 text-gray-300 rounded-full px-3.5 py-1.5">{children}</span>;
+  return <span className="label text-[10px] border border-white/15 text-gray-300 rounded-full px-3.5 py-1.5">{children}</span>;
 }

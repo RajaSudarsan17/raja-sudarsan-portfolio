@@ -214,7 +214,7 @@ export default function WorldScene({ pins, onSelect, selected = null, active = t
             <span className="font-mono text-[10px] opacity-70">0{i + 1}</span>
             <span>
               <span className="block text-[13px] font-medium leading-tight">{p.label}</span>
-              <span className="block font-mono text-[9px] tracking-widest uppercase opacity-60">{p.sub}</span>
+              <span className="block font-mono text-[10px] tracking-widest uppercase opacity-60">{p.sub}</span>
             </span>
           </span>
         </button>

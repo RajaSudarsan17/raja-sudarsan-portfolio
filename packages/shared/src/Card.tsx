@@ -39,7 +39,7 @@ export function Card({ children, className = "", onClick, swarm = true }: Props)
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background: "radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(200,255,61,.10), transparent 60%)" }}
+        style={{ background: "radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(200,255,61,.10), rgba(200,255,61,.08) 15%, rgba(200,255,61,.045) 32%, rgba(200,255,61,.015) 48%, rgba(200,255,61,0) 62%)" }}
       />
       <div className="relative">{children}</div>
     </div>

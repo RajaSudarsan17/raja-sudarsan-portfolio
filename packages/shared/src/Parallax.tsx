@@ -64,7 +64,7 @@ export function Backdrop({ word }: { word: string }) {
           <span key={i} className="absolute font-mono text-2xl text-[#c8ff3d]/40" style={{ top: t, left: l }}>+</span>
         ))}
       </Layer>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,transparent_30%,#0a0a0a_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,#0a0a0a00_28%,#0a0a0a0d_40%,#0a0a0a40_55%,#0a0a0a8c_70%,#0a0a0ad9_85%,#0a0a0a_100%)]" />
     </div>
   );
 }

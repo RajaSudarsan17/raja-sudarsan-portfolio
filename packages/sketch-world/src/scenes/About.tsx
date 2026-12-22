@@ -65,8 +65,10 @@ function Intro() {
   const t = useMemo(() => ({
     name: labelTex(profile.name.toUpperCase(), { size: 200, bubble: true, track: 20 }),
     role: labelTex(`(${profile.title.toLowerCase()})`, { size: 64, font: FONT_SIGN, color: "#444" }),
-    q1: labelTex("“ I build client platforms, 3D product websites", { size: 64, color: "#444", halo: true }),
-    q2: labelTex("and internal business apps. ”", { size: 64, color: "#444", halo: true }),
+    q1: labelTex("I build client platforms, 3D product websites", { size: 64, color: "#444", halo: true }),
+    q2: labelTex("and internal business apps.", { size: 64, color: "#444", halo: true }),
+    open: labelTex("“", { size: 64, color: "#444", halo: true }),
+    close: labelTex("”", { size: 64, color: "#444", halo: true }),
   }), []);
   const person = useMemo(() => {
     if (!photo) return null;
@@ -83,8 +85,11 @@ function Intro() {
       </group>
       {/* the two lines sit at slightly different depths, so they drift apart as you fly in */}
       <group name="m:quote">
-        <Label label={t.q1} w={2.1} position={[0, -0.4, 0.3]} />
-        <Label label={t.q2} w={1.25} position={[0.06, -0.58, 0]} />
+        {/* quote marks hang outside the lines, so the words stay centred */}
+        <Label label={t.open} w={0.05} position={[-1.09, -0.4, 0.3]} />
+        <Label label={t.q1} w={2.04} position={[0, -0.4, 0.3]} />
+        <Label label={t.close} w={0.05} position={[0.69, -0.58, 0]} />
+        <Label label={t.q2} w={1.2} position={[0.06, -0.58, 0]} />
       </group>
     </group>
   );

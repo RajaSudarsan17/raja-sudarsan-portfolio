@@ -11,7 +11,7 @@ export function Header() {
     <header className="fixed top-0 inset-x-0 z-50 mix-blend-difference text-white">
       <div className="flex items-center justify-between px-6 md:px-16 py-5">
         <Link to="/" className="label font-medium flex items-center gap-2">
-          {path !== "/" && <ArrowLeft size={14} />} RS<span className="text-accent">/</span>{path === "/" ? "Data" : "World"}
+          {path !== "/" && <ArrowLeft size={14} />} RS<span className="text-accent">/</span>{path === "/" ? "MERN" : "World"}
         </Link>
         <nav className="hidden md:flex gap-8 label">
           {sub.map((r) => (

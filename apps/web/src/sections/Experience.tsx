@@ -19,8 +19,8 @@ export function Experience() {
               <p className="mt-4 text-xl text-gray-200">{current.role}</p>
               <p className="label text-[10px] text-gray-500 mt-3">{current.period} / {current.place}</p>
               <div className="mt-8 flex gap-8">
-                <div><p className="text-3xl font-medium text-accent">1 yr</p><p className="label text-[9px] text-gray-500 mt-1">Experience</p></div>
-                <div><p className="text-3xl font-medium text-accent">2</p><p className="label text-[9px] text-gray-500 mt-1">Client projects</p></div>
+                <div><p className="text-3xl font-medium text-accent">1 yr</p><p className="label text-[10px] text-gray-500 mt-1">Experience</p></div>
+                <div><p className="text-3xl font-medium text-accent">2</p><p className="label text-[10px] text-gray-500 mt-1">Client projects</p></div>
               </div>
             </div>
             <ul className="space-y-4">

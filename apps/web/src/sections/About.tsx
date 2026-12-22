@@ -13,7 +13,7 @@ export function About() {
             {stats.map((s) => (
               <div key={s.label} className="border-t border-white/15 pt-4" data-swarm>
                 <dt className="text-3xl md:text-4xl font-medium text-accent"><Scramble text={s.value} /></dt>
-                <dd className="label text-[9px] text-gray-400 mt-3 leading-relaxed">{s.label}</dd>
+                <dd className="label text-[10px] text-gray-400 mt-3 leading-relaxed">{s.label}</dd>
               </div>
             ))}
           </dl>

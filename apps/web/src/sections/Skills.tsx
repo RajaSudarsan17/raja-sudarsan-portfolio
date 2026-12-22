@@ -46,7 +46,7 @@ export function Skills() {
               <Award size={20} strokeWidth={1.3} className="text-accent mt-1 shrink-0" />
               <div>
                 <h3 className="text-lg font-medium leading-snug"><Scramble text={c.name} /></h3>
-                <p className="label text-[9px] text-gray-500 mt-2">{c.issuer}</p>
+                <p className="label text-[10px] text-gray-500 mt-2">{c.issuer}</p>
               </div>
             </li>
           ))}

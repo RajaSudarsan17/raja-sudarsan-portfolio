@@ -29,7 +29,7 @@ export function Home() {
   }, []);
   const chapter = chapters.find((c) => c.path === selected) ?? null;
 
-  useEffect(() => { if (!inView) setSelected(null); else if (scrollY > 0) setReady(true); }, [inView]);
+  useEffect(() => { if (!inView) setSelected(null); }, [inView]);
 
   // The island is a fixed background until the world section arrives (bg 1 -> 0),
   // then it flattens as you scroll through that section (flat 0 -> 1).
@@ -38,6 +38,7 @@ export function Home() {
       const el = worldRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
+      if (scrollY > 0 && r.top < innerHeight * 1.2) setReady(true);
       const v = view.current;
       v.flat = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
       v.bg = Math.min(1, Math.max(0, r.top / (innerHeight * 0.9)));
@@ -60,7 +61,7 @@ export function Home() {
     <div className="relative bg-[#0a0a0a] text-white">
       {/* Fixed island: dimmed background for the whole page, interactive once the world section is reached. */}
       <div className={`fixed inset-0 z-0 ${inView ? "" : "pointer-events-none"}`}>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_45%,#22331a_0%,#0a0a0a_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_45%,#22331a_0%,#203019_12%,#1a2715_26%,#131b10_42%,#0d110c_57%,#0a0a0a_72%)]" />
         <div className="absolute inset-0">
           <ErrorBoundary>
             <Suspense fallback={null}>
@@ -73,7 +74,7 @@ export function Home() {
 
       <div className="relative z-10 pointer-events-none [&>section]:pointer-events-auto">
         {/* Hero */}
-        <section className="min-h-screen flex items-end px-6 md:px-16 pt-36 pb-14">
+        <section className="min-h-svh flex items-end px-6 md:px-16 pt-36 pb-24 md:pb-14">
           <div className="w-full">
             <p className="label text-gray-400 mb-6" data-swarm>
               <span className="text-accent">01</span> &nbsp; {profile.title} / KIAQ / Chennai
@@ -105,7 +106,7 @@ export function Home() {
               {stats.map((s) => (
                 <div key={s.label} className="border-t border-white/20 pt-4" data-swarm>
                   <dt className="text-3xl md:text-4xl font-medium text-accent"><Scramble text={s.value} /></dt>
-                  <dd className="label text-[9px] text-gray-400 mt-3 leading-relaxed">{s.label}</dd>
+                  <dd className="label text-[10px] text-gray-400 mt-3 leading-relaxed">{s.label}</dd>
                 </div>
               ))}
             </dl>
@@ -129,7 +130,7 @@ export function Home() {
                     </div>
                     <div className="flex items-center gap-4 shrink-0">
                       <div className="hidden md:flex flex-wrap gap-2 max-w-xs">
-                        {p.stack.slice(0, 4).map((s) => <span key={s} className="label text-[9px] border border-white/15 rounded-full px-3 py-1.5 text-gray-300">{s}</span>)}
+                        {p.stack.slice(0, 4).map((s) => <span key={s} className="label text-[10px] border border-white/15 rounded-full px-3 py-1.5 text-gray-300">{s}</span>)}
                       </div>
                       <ArrowUpRight className="text-gray-500 group-hover:text-accent transition-colors" />
                     </div>
@@ -162,12 +163,12 @@ export function Home() {
 
         {/* Last section: the interactive island. It sits alone, so nothing overlaps it. */}
         <section ref={worldRef} id="world" className="!pointer-events-none relative h-[240vh]">
-          <div ref={stickyRef} className="sticky top-0 h-screen overflow-hidden">
-            <div className="pointer-events-none absolute left-6 md:left-16 bottom-14 max-w-[15rem] md:max-w-xs rounded-xl bg-black/50 backdrop-blur-sm p-4">
+          <div ref={stickyRef} className="sticky top-0 h-svh overflow-hidden">
+            <div className="pointer-events-none absolute left-6 md:left-16 bottom-24 md:bottom-14 max-w-[15rem] md:max-w-xs rounded-xl bg-black/50 backdrop-blur-sm p-4">
               <p className="label text-gray-500 mb-3">[ <span>05</span> ] <span className="font-bold text-white">The world</span></p>
               <p className="text-xs text-gray-400 leading-relaxed">Drag to rotate. Click a building for a summary, then open its page. Keep scrolling and the island flattens into a map.</p>
             </div>
-            <p className="pointer-events-none absolute right-6 md:right-16 bottom-3 md:bottom-5 label text-[8px] md:text-[9px] text-gray-600 text-right max-w-[11rem] md:max-w-none">3D model: Fox's islands by nimzu, CC-BY-4.0</p>
+            <p className="pointer-events-none absolute right-6 md:right-16 bottom-[4.4rem] md:bottom-5 label text-[10px] text-gray-600 text-right">3D model: Fox's islands by nimzu, CC-BY-4.0</p>
           </div>
         </section>
       </div>

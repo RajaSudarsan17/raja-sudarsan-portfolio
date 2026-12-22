@@ -53,7 +53,7 @@ function Shell({ onWorld }: { onWorld: () => void }) {
         <Swarm key={key} agents={swarmThemes[key]} />
       </Suspense>
       {hasWebGL() && (
-        <button onClick={onWorld} className="fixed bottom-5 left-5 z-[60] label bg-accent text-black px-4 py-3 rounded-full shadow-lg">
+        <button onClick={onWorld} className="fixed bottom-5 left-5 z-[60] label bg-accent text-black px-4 py-3 rounded-full shadow-lg shadow-accent/15">
           Open the sketchbook world
         </button>
       )}

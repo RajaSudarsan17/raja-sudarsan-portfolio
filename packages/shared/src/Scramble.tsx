@@ -55,8 +55,9 @@ export function Scramble({ text, className = "", delay = 0, duration = 1100 }: {
   }, [text, delay, duration]);
 
   return (
-    <span ref={ref} className={`relative inline-block max-w-full align-top ${className}`} aria-label={text}>
-      <span className="invisible whitespace-pre-line" aria-hidden="true">{text}</span>
+    <span ref={ref} className={`relative inline-block max-w-full align-top ${className}`}>
+      {/* transparent, not hidden: screen readers and search engines read this copy */}
+      <span className="opacity-0 whitespace-pre-line">{text}</span>
       <span className="absolute left-0 top-0 w-full whitespace-pre-line" aria-hidden="true">{out}</span>
     </span>
   );
