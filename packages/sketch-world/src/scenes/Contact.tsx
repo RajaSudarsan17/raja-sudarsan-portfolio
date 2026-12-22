@@ -11,7 +11,7 @@ import { sfx } from "../sound";
 export const LINKS = [
   { label: "GITHUB", href: "https://github.com/RajaSudarsan17" },
   { label: "LINKEDIN", href: profile.linkedin },
-  { label: "EMAIL", href: `mailto:${profile.email}` },
+  { label: "MESSAGE", href: `mailto:${profile.email}` },
   { label: "RESUME", href: profile.resume },
 ];
 
@@ -102,7 +102,8 @@ export function Contact() {
       <Lighthouse />
       <Boat />
       {[[-10, 7.5, -24, 2.6], [-3, 9, -26, 3.2], [5, 8, -24, 2.4], [11, 9.5, -27, 3], [0, 6.2, -22, 1.6]].map(([x, y, z, s], i) => <Card key={i} map={cloud} w={s * 2} h={s} position={[x, y, z]} />)}
-      {LINKS.map((_, i) => <Signpost key={i} i={i} x={(i - 1.5) * 1.75} z={i % 2 ? 0.6 : -0.3} />)}
+      {/* measured at 49 s: GITHUB 22-32% x, LINKEDIN 34-41%, MESSAGE 44-55% (nearest), RESUME 58-65%; horizon at 49% */}
+      {LINKS.map((_, i) => <Signpost key={i} i={i} x={[-3.0, -1.9, 0, 2.0][i]} z={[1.0, -2.5, 1.5, -2.5][i]} />)}
     </group>
   );
 }

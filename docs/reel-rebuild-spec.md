@@ -201,3 +201,181 @@ Hover paint 0.6 s `power2.out`; unpaint 0.9 s. Lifts 0.35 s `back.out(1.8)`. Roo
   5. Keyboard-only run and screen-reader labels.
   6. `/classic` still renders all old pages.
 - Desktop-only items: Raja's cut-out photo (PNG with transparent background, 1200 px tall) for hall hero and About cloud, real project screenshots for the TVs/posters (optional; drawn mocks are the fallback), real-device phone test, Lighthouse runs, final polish of timings, deploy after Raja's yes.
+
+---
+
+## 7. Measured layout and timing (straightened frames)
+
+Every frame of the reel was straightened to a flat 1440 x 900 laptop screen (the screen's four edges were fitted per frame and the picture warped back to a rectangle). Positions below are percent of that screen: x from the left edge, y from the top. Times are seconds in the reel, read at 0.1 s steps from a frame-difference curve, so cuts are accurate to about ±0.1 s. Straightened frames: `reel-rectified-10fps.mp4`, `rectified-sheets/` (every 0.2 s, timestamped) and `rectified-key-frames/g_*.jpg` (10 percent grid drawn on).
+
+### 7.1 Timing (from frame differences)
+
+| Event | Reel time | Duration |
+|---|---|---|
+| Loader paper tears along the crack | 0.3 to 0.8 s (fastest at 0.6-0.7) | 0.5 s |
+| Front scene fully shown, still | 0.8 to 3.0 s | 2.2 s |
+| Door paints (hover) | 3.0 s, done by 3.4 s | 0.4 s |
+| Door opens, camera pushes through | 3.8 to 4.3 s (peak 4.1) | 0.5 s |
+| Hero zooms in from far (name grows from 16% to 45% of width) | 4.3 to 5.6 s | 1.3 s |
+| HUD tags appear | 5.6 s | fade 0.3 s |
+| Walk starts (camera dolly, fastest) | 6.2 to 6.6 s | then steady |
+| Camera turns to face PROJECTS door square on | 8.0 to 9.5 s | 1.5 s |
+| Paper flash into Projects room | 10.4 to 10.5 s | 0.1 to 0.25 s |
+| Posters drift left on their own | 10.5 to 14.5 s | about 0.45 poster per second |
+| Exit Projects | 14.9 to 15.0 s | |
+| Enter Achievements (our Experience) | 21.4 s | |
+| TV selected: TV to front, vignette, card | 23.1 to 23.5 s, card settled 23.9 s | 0.8 s |
+| Card closed | 25.2 to 25.4 s | 0.2 s |
+| Exit | 27.5 to 27.6 s | |
+| Enter About | 33.4 s | |
+| About flight steps (section to section) | 37.4 s and 38.8-38.9 s | about 1.4 s per section |
+| Exit About | 43.2 s | |
+| Enter Contact | 48.4 s | |
+| Exit Contact | 51.4 to 51.5 s | |
+| Outro framing (doodle wall, doors open) | 53.7 s | |
+
+### 7.2 Front of house (t = 1.0 s, camera square on to the facade)
+
+| Element | x % | y % | Notes |
+|---|---|---|---|
+| Brick wall | 0-100 | 0-80 | fills the screen; ground/path below 80% |
+| Plank shelf above the sign | 40-62 | 19-23 | wooden board with a ring hook |
+| PORTFOLIO sign | 41-59 | 28-35 | hangs from the shelf on 2 short chains |
+| Double door | 41.5-58 | 42-80 | 12 stickers, 6 per leaf, 2 columns x 3 rows |
+| Tree (trunk + crown) | 0-35 | 0-88 | trunk centre at 17% x |
+| Mouse swing | 25-29.5 | 62-71 | cable from a branch at 26% x |
+| Cat | 33-38 | 64-80 | sitting, facing camera |
+| Window | 65-78 | 42-60 | 2 x 2 panes, small waving figure inside |
+| Flower box | 60-83 | 66-73 | plants poke out |
+| Stone path | 39-62 at the top, wider at the bottom | 80-100 | |
+| Hint chip | 37-63 | 88-95 | line 1 "EXPLORER", line 2 "Click a door to enter. Audio is currently [ ON]" |
+
+Built: camera 7 m in front of the facade, looking at y 1.97 m (`Rig.tsx` front case), door 1.7 x 2.5 m.
+
+### 7.3 Hallway hero (t = 5.6 s)
+
+| Element | x % | y % |
+|---|---|---|
+| Name in outlined bubble letters | 28-73 | 44-61 |
+| Cut-out photo | 45-60 | 38-100 (feet below the bottom edge) |
+| Subtitle "‹ full stack developer ⁄›" | 37-67 | 68-72 (sits on the floor line) |
+| Ceiling light strip | 41-58 | 26-28 |
+| Doodles | star 24-26 / 22-25, dotted circle 66-70 / 30-37, small sparks around | |
+| HUD tags | 85-99 (three 4.3%-wide tags, 0.5% gaps) | 1-8 |
+
+Built: camera at z 3.7, name 8.3 m away, 5.6 x 1.4 m.
+
+### 7.4 Door stop (t = 9.5 s, PROJECTS)
+
+| Element | x % | y % |
+|---|---|---|
+| Door (painted, blueprint stickers) | 42.5-57.5 | 37-90 |
+| Sign | 41-58 | 17-27 |
+| Curved arrows | 33-38 and 61-67 | 49-57 |
+| Wall frame | 77-83 | 41-55 |
+
+Door is square on to the camera at 4.9 m (door height = 53% of the screen). The camera slides to the far side of the corridor and turns 90 degrees as it arrives (`hallPose` in `Rig.tsx`).
+
+### 7.5 Projects room (t = 11.0 to 13.0 s)
+
+| Element | x % | y % |
+|---|---|---|
+| Clouds (olive-grey, outlined) | across | 3-35 |
+| Rope | 0-100 | 29-33 (slight sag) |
+| Posters (7 visible) | 9% wide, centres 16.5% apart | 31-54 |
+| Hovered poster | scales about 1.15x, lifts 2% and paints | |
+| Skyline | 0-100 | 45-62 |
+| Railing (balusters) | 0-100 | 63-86 |
+| ART CRITIC chip | 41-58 | 89-97 |
+| Back arrow tag | 0.5-4 | 1-7 |
+
+### 7.6 Experience room (t = 22.0 and 24.0 s)
+
+| Element | x % | y % |
+|---|---|---|
+| Floating objects | spread 15-95 | 0-100 |
+| Selected TV | 10-52 | 29-73 |
+| Vignette centre | 33 | 58 (dark edges, about 55% black at the corners) |
+| Detail card | 58-88 (30% wide) | 18-81 |
+| Card parts | kicker "PROJECT" at 22%, title 23-32%, date 37%, body 42-48%, OPEN LINK button 59-63%, X at 85/22 | |
+
+### 7.7 About flight (t = 34.5 to 40.5 s)
+
+| Moment | Element | x % | y % |
+|---|---|---|---|
+| 34.5 s | name, small | 38-60 | 30-33 |
+| | role "(…developer)" | 45-58 | 34-36 |
+| | portrait on cloud | 41-58 | 37-55 |
+| | quote | 44-56 | 57-60 |
+| | paper plane | 39-59 | 69-82 (stays here the whole flight) |
+| 36.0 s | next title far away | 40-58 | 28-31 |
+| 37.0 s | HIGHLIGHTS title | 36-68 | 9-15 |
+| | CERTS / CODE / WINS cards | 30-43 / 44-58 / 58-71 | 30-48 / 23-41 / 35-53 |
+| 38.6 s | JOURNEY title + subtitle | 39-63 | 21-29 |
+| | left island (smaller) / right island (bigger) | 30-43 / 50-72 | 37-55 / 33-56 |
+| 40.5 s | SKILLS subtitle | 34-68 | 2-6 |
+| | balloons | 2-98 | 5-62 |
+
+Sections rise toward the top as the camera reaches them, so they sit slightly above the flight line (built: sections 14 m apart, camera stops 10 m before each).
+
+### 7.8 Contact room (t = 49.0 s)
+
+| Element | x % | y % |
+|---|---|---|
+| Horizon | 0-100 | 49 |
+| Lighthouse on rock | 23-33 | 28-48 |
+| Paper boat | 61-72 | 49-53 |
+| GITHUB sign (near) | 22-32 | 60-63 board |
+| LINKEDIN sign (far) | 34-41 | 53-56 |
+| MESSAGE sign (nearest, hovered: painted, 1.2x, tilted) | 44-55 | 65-68 |
+| RESUME sign (far) | 58-65 | 55-57 |
+| Jetty | 30-62 at the bottom | 82-100 |
+| Clouds | across | 3-28 |
+
+### 7.9 Outro (t = 53.7 s)
+
+Doodle wall just inside the facade, camera 2.2 m from it: code "while(true){ explore(); }" at 46-62% x / 3-14% y; IDEA box 0-8 / 8-14 with a bulb; DEV box 0-9 / 24-36; BUG! burst 0-10 / 45-60; open door frame 18-80% x, top at 10% y; leaves stand open toward the camera; mug "FUEL" 87-93 / 30-38, crossed-out bug 94-99 / 29-37, git branch 93-97 / 41-45. Through the door: the hero far away (name 34-60% x at 48% y).
+
+Generic interface words from the reel (EXPLORER, ART CRITIC, HIGHLIGHTS, JOURNEY, SKILLS, OPEN LINK, the outro doodles) are kept word for word. Only the other person's name, photo, project names, quote and personal details are replaced with Raja's.
+
+---
+
+## 8. Side-by-side checklist (desktop session)
+
+Open the reel frame and the build at the same moment at 1440 x 900, then tick each line. A line passes when the element is within 2% of the measured box and the timing within 0.2 s.
+
+Loader
+- [ ] Crumpled cream paper, crack top to bottom near 50% x, dashed circle with "100%" at 50/50.
+- [ ] Tear starts 0.3 s after 100%, halves gone by 0.8 s, jagged white torn edges.
+
+Front
+- [ ] Every row of 7.2 matches (sign, door, tree, mouse, cat, window, flower box, path, chip).
+- [ ] Hover paints the door in 0.4 s (wood colour, stickers stay colour).
+- [ ] Click: leaves open and the camera is through the door in 0.5 s; hero grows 16% -> 45% width in 1.3 s.
+
+Hallway
+- [ ] Hero rows of 7.3; HUD tags appear after the hero settles.
+- [ ] Walking: floor hatch lines converge to the centre; fog whitens the far end.
+- [ ] Each door stop matches 7.4 (square on, 53% height, sign above, two arrows).
+- [ ] Door paints on hover; opening + flash takes about 1 s.
+
+Projects
+- [ ] Rows of 7.5; posters drift left by themselves; hovered poster lifts and paints.
+- [ ] ART CRITIC chip paints every poster when ticked.
+
+Experience
+- [ ] Floating objects bob and turn slowly; TV click matches 7.6 and the 0.8 s timing; X / Esc / click outside closes in 0.2 s.
+
+About
+- [ ] Frames at 34.5 / 36 / 37 / 38.6 / 40.5 s match 7.7; the plane stays at 39-59% x / 69-82% y.
+- [ ] Balloons paint and rise on hover.
+
+Contact
+- [ ] Rows of 7.8; hovered sign paints, grows 1.2x and tilts; clicks open GitHub, LinkedIn, email, resume.
+
+Outro
+- [ ] Scrolling back to the start (or "back to the start") lands on the 7.9 framing.
+
+All
+- [ ] Back arrow and browser back leave each room; deep links open the right room.
+- [ ] 390 px phone: same order and look, bottom-sheet cards, nothing cut off.

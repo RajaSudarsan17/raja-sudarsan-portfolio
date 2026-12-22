@@ -40,7 +40,7 @@
 /* paper-tag buttons */
 .sw-hud { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 70; }
 .sw-tag {
-  position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--ink);
+  position: relative; width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--ink);
   background: #fffdf6; box-shadow: 2px 3px 0 rgba(0,0,0,.15); border-radius: 3px 6px 4px 7px;
   clip-path: polygon(0 4%, 12% 0, 30% 5%, 52% 0, 75% 4%, 100% 0, 97% 30%, 100% 55%, 96% 78%, 100% 100%, 70% 96%, 45% 100%, 22% 95%, 0 100%, 4% 70%, 0 44%);
   transition: transform .2s ease;
@@ -55,12 +55,13 @@
 .sw-hint {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px);
   background: #fffdf6; border: 2px solid var(--ink); padding: 6px 14px; box-shadow: 2px 3px 0 rgba(0,0,0,.12);
-  font-size: 15px; display: flex; gap: 8px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  border-radius: 4px 8px 5px 9px;
+  font-size: 13px; display: flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap; overflow: hidden;
+  border-radius: 4px 8px 5px 9px; line-height: 1.25; min-width: min(360px, calc(100vw - 32px));
 }
-.sw-hint b { font-family: "Gochi Hand", cursive; letter-spacing: .08em; font-weight: 400; }
+.sw-hint b { font-family: "Gochi Hand", cursive; letter-spacing: .12em; font-weight: 400; font-size: 14px; }
 .sw-hint span { color: #555; overflow: hidden; text-overflow: ellipsis; }
-.sw-hint label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.sw-hint label { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; text-align: left; cursor: pointer; }
+.sw-hint label input { grid-row: span 2; }
 .sw-hint input { width: 16px; height: 16px; accent-color: var(--ink); }
 
 /* deckle card */

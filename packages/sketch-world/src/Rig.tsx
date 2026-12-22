@@ -2,7 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { live, store, type Zone } from "./store";
-import { ABOUT_DEPTH, camZ, DOORS, ROOM_X, STOPS } from "./nav";
+import { ABOUT_DEPTH, camZ, DOORS, FACADE_Z, HALL, ROOM_X, STOPS } from "./nav";
 import { fog } from "./material";
 import { input } from "./input";
 
@@ -18,15 +18,18 @@ const FOG: Record<Zone, [number, number, string]> = {
   contact: [16, 60, "#f7f4ec"],
 };
 
+// At a door stop the reel faces the door square on, 4.9 m away (door = 53% of screen height),
+// so the camera slides to the far side of the corridor and turns 90 degrees as it arrives.
 function hallPose(p: number, pos: THREE.Vector3, look: THREE.Vector3, mobile: boolean) {
   const z = camZ(p);
-  let yaw = 0;
+  let w = 0, side = 0;
   for (const d of DOORS) {
-    const w = Math.exp(-((z - (d.z + 4.2)) ** 2) / 5);
-    yaw += d.side * w * (mobile ? 0.66 : 0.62);
+    const wi = Math.exp(-((z - d.z) ** 2) / 4.5);
+    if (wi > w) { w = wi; side = d.side; }
   }
-  pos.set(0, 1.6, z);
-  look.set(Math.sin(yaw) * 6, 1.5, z - Math.cos(yaw) * 6);
+  const yaw = side * w * Math.PI / 2;
+  pos.set(-side * (mobile ? 2.4 : 1.86) * w, 1.6, z);
+  look.set(pos.x + Math.sin(yaw) * 6, 1.5 + 0.3 * w, z - Math.cos(yaw) * 6);
 }
 
 export function Rig() {
@@ -52,6 +55,8 @@ export function Rig() {
     live.hall += (s.hallTarget - live.hall) * k;
     live.about += (s.aboutTarget - live.about) * k;
     live.carousel += (s.carouselTarget - live.carousel) * (1 - Math.exp(-5 * dt));
+    // posters drift left on their own (about 0.45 poster per second in the reel)
+    if (s.zone === "projects" && !s.selected) live.drift += dt * 0.45;
 
     // ease onto the nearest door stop once the wheel rests
     if (s.zone === "hall" && performance.now() - input.last > 350 && !s.opening) {
@@ -66,8 +71,9 @@ export function Rig() {
     switch (s.zone) {
       case "front": {
         const f = live.frontT;
-        pos.set(px * 0.35 * (1 - f), lerp(1.7, 1.6, f) + py * 0.15 * (1 - f), lerp(14, 4, f));
-        look.set(px * 0.6 * (1 - f), lerp(1.8, 1.55, f), lerp(6, -6, f));
+        // facade fills the screen, door at 41.5-58% x, 42-80% y
+        pos.set(px * 0.35 * (1 - f), lerp(1.7, 1.6, f) + py * 0.15 * (1 - f), lerp(FACADE_Z + 7, HALL.start, f));
+        look.set(px * 0.6 * (1 - f), lerp(1.97, 1.55, f), lerp(FACADE_Z, -6, f));
         if (f > 0) follow = 14;
         break;
       }
@@ -78,7 +84,7 @@ export function Rig() {
         if (d && live.approach > 0) {
           const ap = live.approach;
           const p1 = clamp01(ap / 0.55), p2 = clamp01((ap - 0.55) / 0.45);
-          a.set(d.side * 1.0, 1.5, d.z); b.set(d.side * 3.4, 1.45, d.z);
+          a.set(d.side * 1.6, 1.5, d.z); b.set(d.side * 3.4, 1.45, d.z);
           const door = a.clone().lerp(b, p2);
           pos.lerp(door, p1);
           look.lerp(new THREE.Vector3(d.side * 6, 1.45, d.z), p1);
@@ -88,7 +94,7 @@ export function Rig() {
       }
       case "projects": {
         const X = ROOM_X.projects;
-        pos.set(X + px * 0.5, 1.7 + py * 0.15, mobile ? 9.5 : 7.5);
+        pos.set(X + px * 0.5, 1.7 + py * 0.15, mobile ? 10 : 7.5);
         look.set(X + px * 0.2, 2.1, 0);
         break;
       }
@@ -100,16 +106,18 @@ export function Rig() {
       }
       case "about": {
         const X = ROOM_X.about;
-        const y = -live.about * ABOUT_DEPTH;
-        pos.set(X + px * 0.4, y + py * 0.2, mobile ? 12.5 : 10);
-        look.set(X, y, 0);
+        // forward flight: each section starts 10 m ahead and passes just above the plane
+        const z = 10 - live.about * ABOUT_DEPTH + (mobile ? 3 : 0);
+        pos.set(X + px * 0.4, py * 0.2, z);
+        look.set(X, 0.3, z - 10);
         follow = 7;
         break;
       }
       case "contact": {
         const X = ROOM_X.contact;
+        // horizon at 49% of the screen: the camera looks level
         pos.set(X + px * 0.5, 2.3 + py * 0.15, mobile ? 11.5 : 9);
-        look.set(X, 1.3, -6);
+        look.set(X, 2.25, -6);
         break;
       }
     }
@@ -118,8 +126,9 @@ export function Rig() {
       live.snap = false;
       if (s.zone === "hall" && live.exitDoor) {
         const d = live.exitDoor;
-        camera.position.set(d.side * 2.7, 1.5, d.z);
-        curLook.current.set(-d.side * 2, 1.5, d.z - 2.5);
+        // come back out of the doorway facing the door, then pull back to the stop
+        camera.position.set(d.side * 2.2, 1.6, d.z);
+        curLook.current.set(d.side * 6, 1.8, d.z);
         live.exitDoor = null;
       } else {
         camera.position.copy(pos).add(new THREE.Vector3(0, 0.5, 5));

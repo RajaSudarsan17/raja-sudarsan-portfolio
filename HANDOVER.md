@@ -35,6 +35,12 @@ New package `packages/sketch-world` (lazy chunk, ~19 KB gz own code + three.js c
 - `sound.ts`: tiny procedural pencil / paper sounds, muted by default.
 - `apps/web`: `App.tsx` now picks world or text view; old pages moved unchanged into a lazy `Classic.tsx`. Initial JS is now ~72 KB gz.
 
+## Matched to the reel's measurements (second pass)
+
+Every reel frame was straightened to a flat screen and measured (spec sections 7 and 8). The build now uses those numbers: front framing (camera 7 m from the facade), hero sizes, doors seen square on at each stop (camera slides across and turns 90 degrees), the doodle wall with open inner doors for the outro, Projects poster size / spacing / rope / auto drift, the About room as a forward flight on the paper plane with sections 14 m apart, Contact signs placed as measured with a level horizon, hint chip and HUD sizes. Work through the side-by-side checklist in spec section 8 frame by frame.
+
+Small gaps still to close on the desktop: the crossed-out bug doodle by the mug (outro), the sparkle doodles around the hero, the exact sticker art on each door, the Experience card body font (the reel uses a clean rounded sans, the build uses Patrick Hand), and the poster screenshots.
+
 ## Not verified in the cloud (no browser could run here)
 
 The cloud machine had no browser, so the build was type-checked and bundled but never opened. First job on the desktop: `npm run dev`, open it, and fix anything that breaks at runtime (check the console).

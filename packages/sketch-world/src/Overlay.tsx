@@ -123,9 +123,9 @@ export function Hud({ onClassic }: { onClassic: () => void }) {
       {s.ready && !s.selected && (
         <div className="sw-hint" aria-live="polite">
           {s.zone === "projects" ? (
-            <label><input type="checkbox" checked={s.inspect} onChange={(e) => store.set({ inspect: e.target.checked })} /> <b>ART CRITIC</b> <span>paint every poster · {s.hint}</span></label>
+            <label><input type="checkbox" checked={s.inspect} onChange={(e) => store.set({ inspect: e.target.checked })} /> <b>ART CRITIC</b> <span>Click project to inspect</span></label>
           ) : (
-            <><b>{s.zone === "front" ? "EXPLORE" : s.zone === "hall" ? "WALK" : NAMES[s.zone as Room].toUpperCase()}</b> <span>{s.hint}</span></>
+            <><b>{s.zone === "front" || s.zone === "hall" ? "EXPLORER" : NAMES[s.zone as Room].toUpperCase()}</b> <span>{s.hint}{s.zone === "front" ? ` Audio is currently [ ${s.muted ? "OFF" : "ON"} ]` : ""}</span></>
           )}
         </div>
       )}

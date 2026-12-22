@@ -5,11 +5,11 @@ import { profile } from "@raja/shared";
 import { assets, cached } from "../assets";
 import { box, Card, plane, Sk, useHover, reduced } from "../Sk";
 import { store, useStore, type Room } from "../store";
-import { DOORS, enterRoom, HALL } from "../nav";
+import { DOORS, enterRoom, FACADE_Z, HALL, OUTRO, VESTIBULE_Z } from "../nav";
 import { bubbleTex, C, doodleTex, signTex, silhouetteTex, stickerTex, STICKERS, textTex, FONT_HAND, FONT_MARKER, toTex } from "../textures";
 
-const LEN = HALL.start + 2 - HALL.end; // floor runs from z=6 to the end wall
-const MID = (HALL.start + 2 + HALL.end) / 2;
+const LEN = FACADE_Z - HALL.end; // floor runs from the facade to the end wall
+const MID = (FACADE_Z + HALL.end) / 2;
 const W = HALL.width / 2;
 
 const ROOM_STICKERS: Record<Room, number[]> = { projects: [2, 3, 9, 10], experience: [4, 5, 6], about: [0, 7], contact: [11, 1] };
@@ -71,16 +71,17 @@ function Hero() {
     if (reduced) return;
     orbit.current.children.forEach((c, i) => {
       const t = clock.elapsedTime * 0.35 + i * 1.05;
-      c.position.set(Math.cos(t) * (2.6 + (i % 2) * 0.4), 2.1 + Math.sin(t * 1.3) * 0.7, -4.4 + Math.sin(t) * 0.4);
+      c.position.set(Math.cos(t) * (2.9 + (i % 2) * 0.4), 1.6 + Math.sin(t * 1.3) * 0.9, -4.4 + Math.sin(t) * 0.4);
       c.rotation.z = t;
     });
   });
-  const ph = 2.3;
+  const ph = 2.6;
   return (
     <group>
-      <Card map={name} w={5.6} h={1.4} position={[0, 2.15, -4.6]} />
-      <Card map={sub} w={3.6} h={0.32} position={[0, 1.18, -4.55]} />
-      <Card map={person.tex} w={ph * person.aspect} h={ph} position={[0, ph / 2, -3.6]} depthWrite renderOrder={2} />
+      {/* measured: name 28-73% x / 44-61% y, subtitle on the floor line (70%), person 45-60% x with the head at 38% */}
+      <Card map={name} w={5.6} h={1.4} position={[0, 1.4, -4.6]} />
+      <Card map={sub} w={3.6} h={0.32} position={[0, 0.3, -4.5]} />
+      <Card map={person.tex} w={ph * person.aspect} h={ph} position={[0.25, ph / 2 - 0.25, -3.0]} depthWrite renderOrder={2} />
       <group ref={orbit}>{doodles.map((t, i) => <Card key={i} map={t} w={0.32} h={0.32} />)}</group>
     </group>
   );
@@ -128,23 +129,76 @@ function Table({ position }: { position: [number, number, number] }) {
 }
 
 function EndWall() {
-  const code = useMemo(() => textTex(["while (true) {", "   build();  ship();", "}"], { size: 92, font: FONT_MARKER, w: 1024, h: 420, align: "left" }), []);
   const back = useMemo(() => textTex(["↺  back to the start"], { size: 60, font: FONT_HAND, w: 800, h: 120 }), []);
-  const d = useMemo(() => ({ inf: doodleTex("infinity"), mug: doodleTex("mug"), flow: doodleTex("flow"), branch: doodleTex("branch") }), []);
+  const inf = useMemo(() => doodleTex("infinity"), []);
   const { hover, bind } = useHover();
   const z = HALL.end + 0.02;
   return (
     <group>
-      <Card map={d.inf} w={1.4} h={1.4} position={[0, 2.0, z]} />
-      <Card map={code} w={2.4} h={1.0} position={[-1.6, 2.6, z]} />
-      <Card map={d.flow} w={1.3} h={1.0} position={[-2.1, 1.1, z]} />
-      <Card map={d.mug} w={0.7} h={0.7} position={[1.9, 1.3, z]} />
-      <Card map={d.branch} w={0.6} h={0.6} position={[2.2, 2.5, z]} />
-      <group {...bind} onClick={(e) => { e.stopPropagation(); store.set({ hallTarget: 0 }); }}>
+      <Card map={inf} w={1.4} h={1.4} position={[0, 1.9, z]} />
+      <group {...bind} onClick={(e) => { e.stopPropagation(); store.set({ hallTarget: OUTRO }); }}>
         <Card map={back} w={1.6} h={0.24} position={[0, 0.9, z + 0.01]} opacity={hover ? 1 : 0.7} />
       </group>
     </group>
   );
+}
+
+/** Doodle wall just inside the facade. The outro view frames its open double door (measured at 53.7 s). */
+function Vestibule() {
+  const a = assets();
+  const code = useMemo(() => textTex(["while(true){", "   explore();", "}"], { size: 96, font: FONT_MARKER, w: 900, h: 400, align: "left" }), []);
+  const d = useMemo(() => ({ idea: boxText("IDEA", true), dev: boxText("DEV", false), bug: burstText("BUG!"), mug: doodleTex("mug"), branch: doodleTex("branch") }), []);
+  const L = useRef<THREE.Group>(null!), R = useRef<THREE.Group>(null!);
+  const z = VESTIBULE_Z, OW = 2.0, OH = 2.45;
+  const side = (HALL.width - OW) / 2;
+  return (
+    <group>
+      <Sk geometry={box(side, HALL.height, 0.2)} position={[-(OW / 2 + side / 2), HALL.height / 2, z]} base="#f8f6ef" outline={false} hatch={0.15} />
+      <Sk geometry={box(side, HALL.height, 0.2)} position={[OW / 2 + side / 2, HALL.height / 2, z]} base="#f8f6ef" outline={false} hatch={0.15} />
+      <Sk geometry={box(OW, HALL.height - OH, 0.2)} position={[0, OH + (HALL.height - OH) / 2, z]} base="#f8f6ef" outline={false} hatch={0.15} />
+      <Sk geometry={box(OW + 0.24, 0.12, 0.26)} position={[0, OH + 0.06, z + 0.02]} base="#fbfaf6" />
+      <Sk geometry={box(0.1, OH, 0.26)} position={[-OW / 2 - 0.05, OH / 2, z + 0.02]} base="#fbfaf6" />
+      <Sk geometry={box(0.1, OH, 0.26)} position={[OW / 2 + 0.05, OH / 2, z + 0.02]} base="#fbfaf6" />
+      {/* leaves stand open toward the facade */}
+      <group ref={L} position={[-OW / 2, 0, z + 0.12]} rotation={[0, -1.15, 0]}>
+        <Sk geometry={box(OW / 2, OH - 0.02, 0.05)} position={[OW / 4, OH / 2, 0]} sketch={a.door.sketch} paint={a.door.paint} color="#c98e4e" level={0.05} />
+      </group>
+      <group ref={R} position={[OW / 2, 0, z + 0.12]} rotation={[0, 1.15, 0]}>
+        <Sk geometry={box(OW / 2, OH - 0.02, 0.05)} position={[-OW / 4, OH / 2, 0]} sketch={a.door.sketch} paint={a.door.paint} color="#c98e4e" level={0.05} />
+      </group>
+      <Card map={code} w={1.1} h={0.49} position={[0.25, 2.92, z + 0.11]} />
+      <Card map={d.idea} w={0.5} h={0.32} position={[-1.52, 2.62, z + 0.11]} />
+      <Card map={d.dev} w={0.56} h={0.4} position={[-1.52, 2.05, z + 0.11]} />
+      <Card map={d.bug} w={0.62} h={0.5} position={[-1.52, 1.38, z + 0.11]} />
+      <Card map={d.mug} w={0.34} h={0.34} position={[1.5, 2.05, z + 0.11]} />
+      <Card map={d.branch} w={0.22} h={0.22} position={[1.6, 1.72, z + 0.11]} />
+    </group>
+  );
+}
+
+function boxText(t: string, bulb: boolean) {
+  return cached(`box-${t}`, () => {
+    const c = document.createElement("canvas"); c.width = 400; c.height = 260;
+    const g = c.getContext("2d")!;
+    g.strokeStyle = C.ink; g.lineWidth = 6; g.strokeRect(bulb ? 90 : 10, 30, bulb ? 300 : 380, 200);
+    g.lineWidth = 3; g.strokeRect(bulb ? 100 : 20, 40, bulb ? 280 : 360, 180);
+    if (bulb) { g.beginPath(); g.arc(45, 110, 34, 0, 7); g.lineWidth = 5; g.stroke(); g.strokeRect(30, 145, 30, 30); }
+    g.fillStyle = C.ink; g.font = `110px ${FONT_MARKER}`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(t, bulb ? 240 : 200, 132);
+    return toTex(c);
+  });
+}
+
+function burstText(t: string) {
+  return cached(`burst-${t}`, () => {
+    const c = document.createElement("canvas"); c.width = 420; c.height = 340;
+    const g = c.getContext("2d")!;
+    g.beginPath();
+    for (let i = 0; i <= 22; i++) { const a = (i / 22) * Math.PI * 2, r = i % 2 ? 120 : 165; g.lineTo(210 + Math.cos(a) * r * 1.15, 170 + Math.sin(a) * r * 0.85); }
+    g.fillStyle = "#fff"; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 6; g.stroke();
+    g.fillStyle = C.ink; g.font = `120px ${FONT_MARKER}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 210, 176);
+    return toTex(c);
+  });
 }
 
 export function Hall() {
@@ -174,6 +228,7 @@ export function Hall() {
       <Table position={[W - 0.6, 0, -26.5]} />
       <FigPlant position={[-W + 0.7, 0, -45]} />
       <EndWall />
+      <Vestibule />
     </group>
   );
 }

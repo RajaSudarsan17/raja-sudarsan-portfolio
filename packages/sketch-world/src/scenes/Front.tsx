@@ -5,10 +5,11 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { assets, cached } from "../assets";
 import { box, Card, plane, Sk, useHover, reduced } from "../Sk";
 import { useStore } from "../store";
-import { openFront } from "../nav";
+import { FACADE_Z, openFront } from "../nav";
 import { canvas, C, pencil, rng, signTex, silhouetteTex, stickerTex, STICKERS, toTex } from "../textures";
 
-const DOOR_W = 1.7, DOOR_H = 2.5, WALL_Z = 6;
+// Measured: door 41.5-58% x, 42-80% y; sign 41-59% x, 28-35% y; window 65-78% x, 42-60% y.
+const DOOR_W = 1.7, DOOR_H = 2.5, WALL_Z = FACADE_Z;
 
 function stonesTex() {
   return cached("stones", () => {
@@ -60,12 +61,12 @@ function Tree() {
   const { hover, bind } = useHover();
   useFrame(({ clock }) => { if (!reduced) swing.current.rotation.z = Math.sin(clock.elapsedTime * 1.3) * 0.12; });
   return (
-    <group position={[-4.3, 0, 7.2]} {...bind}>
+    <group position={[-3.6, 0, WALL_Z + 1.0]} {...bind}>
       <Sk geometry={geo.wood} color="#7a5230" level={hover ? 1 : 0} outline={40} />
       <Sk geometry={geo.canopy} color="#7fb069" level={hover ? 1 : 0} outline={false} hatch={0.6} />
-      <group ref={swing} position={[0.75, 3.15, 0.2]}>
-        <Sk geometry={box(0.012, 1.7, 0.012)} position={[0, -0.85, 0]} color="#333" outline={false} />
-        <Sk geometry={useMemo(() => new THREE.SphereGeometry(0.2, 12, 8).scale(1, 0.55, 1.45), [])} position={[0, -1.85, 0]} color="#e8e8e8" level={hover ? 1 : 0} outline={35} />
+      <group ref={swing} position={[1.25, 3.2, 0.2]}>
+        <Sk geometry={box(0.012, 2.0, 0.012)} position={[0, -1.0, 0]} color="#333" outline={false} />
+        <Sk geometry={useMemo(() => new THREE.SphereGeometry(0.2, 12, 8).scale(1, 0.55, 1.45), [])} position={[0, -2.15, 0]} color="#e8e8e8" level={hover ? 1 : 0} outline={35} />
       </group>
     </group>
   );
@@ -83,7 +84,7 @@ function Cat() {
   useFrame(({ clock }) => { if (!reduced) tail.current.rotation.z = -0.9 + Math.sin(clock.elapsedTime * 2.2) * 0.35; });
   const col = hover ? 1 : 0;
   return (
-    <group position={[-2.6, 0, 7.4]} rotation={[0, 0.3, 0]} {...bind}>
+    <group position={[-1.5, 0, WALL_Z + 0.5]} rotation={[0, 0.15, 0]} scale={1.25} {...bind}>
       <Sk geometry={geo.body} position={[0, 0.27, 0]} color="#f0a35e" level={col} outline={30} />
       <Sk geometry={geo.head} position={[0, 0.62, 0.08]} color="#f0a35e" level={col} outline={30} />
       <Sk geometry={geo.ear} position={[-0.09, 0.78, 0.08]} color="#f0a35e" level={col} />
@@ -105,15 +106,15 @@ function Window() {
   });
   const p = hover ? 1 : 0;
   return (
-    <group position={[3.1, 2.15, WALL_Z + 0.16]} {...bind}>
+    <group position={[2.24, 1.9, WALL_Z + 0.16]} {...bind}>
       <Sk geometry={plane(1.4, 1.2)} position={[0, 0, -0.02]} base="#e9e6dc" color="#ffe8a3" level={p} outline={false} />
       <group ref={fig}><Card map={sil} w={0.42} h={0.84} position={[0.15, -0.1, -0.01]} /></group>
       {[[0, 0.62, 1.52, 0.08], [0, -0.62, 1.52, 0.08], [-0.74, 0, 0.08, 1.3], [0.74, 0, 0.08, 1.3], [0, 0, 0.05, 1.2], [0, 0, 1.4, 0.05]].map(([x, y, w, h], i) => (
         <Sk key={i} geometry={box(w, h, 0.08)} position={[x, y, 0.02]} color="#6fa8dc" level={p} />
       ))}
-      <Sk geometry={box(1.6, 0.28, 0.3)} position={[0, -0.82, 0.12]} color="#a0522d" level={p} />
-      {[-0.55, -0.3, -0.05, 0.2, 0.45].map((x, i) => (
-        <Sk key={i} geometry={box(0.06, 0.35 + (i % 2) * 0.12, 0.06)} position={[x, -0.55, 0.12]} color={["#e5484d", "#f4d31f", "#6cc24a"][i % 3]} level={p} outline={false} />
+      <Sk geometry={box(2.2, 0.32, 0.3)} position={[0, -1.15, 0.12]} color="#a0522d" level={p} />
+      {[-0.8, -0.5, -0.2, 0.1, 0.4, 0.7].map((x, i) => (
+        <Sk key={i} geometry={box(0.06, 0.35 + (i % 2) * 0.12, 0.06)} position={[x, -0.85, 0.12]} color={["#e5484d", "#f4d31f", "#6cc24a"][i % 3]} level={p} outline={false} />
       ))}
     </group>
   );
@@ -135,7 +136,7 @@ export function Front() {
       <Sk geometry={box(DOOR_W, 6 - DOOR_H, 0.3)} position={[0, DOOR_H + (6 - DOOR_H) / 2, WALL_Z]} sketch={a.brick.sketch} paint={a.brick.paint} repeat={[0.85, 1.75]} color={C.brick} outline={false} />
       {/* ground and stone path */}
       <Sk geometry={plane(40, 30)} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, WALL_Z + 15.15]} outline={false} />
-      <Card map={stonesTex()} w={1.6} h={6} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 9.2]} />
+      <Card map={stonesTex()} w={2.4} h={6} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, WALL_Z + 3.2]} />
       {/* door, frame and sign */}
       <group {...bind} onClick={(e) => { e.stopPropagation(); if (e.delta > 10) return; openFront(); }}>
         <Sk geometry={box(DOOR_W + 0.2, 0.12, 0.2)} position={[0, DOOR_H + 0.06, WALL_Z + 0.16]} color={C.woodDark} level={paint} />

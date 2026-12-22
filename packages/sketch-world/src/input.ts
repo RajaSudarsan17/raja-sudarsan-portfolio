@@ -1,6 +1,6 @@
 // Wheel, touch, keyboard and pointer input mapped onto the store's targets.
 import { live, store } from "./store";
-import { exitRoom, openFront, STOPS } from "./nav";
+import { exitRoom, OUTRO, openFront, STOPS } from "./nav";
 
 export const input = { last: 0 };
 
@@ -11,7 +11,7 @@ function scrollBy(dy: number) {
   input.last = performance.now();
   if (s.menu) return;
   if (s.zone === "front") { if (dy > 30) openFront(); return; }
-  if (s.zone === "hall" && !s.opening) store.set({ hallTarget: clamp(s.hallTarget + dy * 0.00045) });
+  if (s.zone === "hall" && !s.opening) store.set({ hallTarget: clamp(s.hallTarget + dy * 0.00045, OUTRO, 1) });
   if (s.zone === "about") store.set({ aboutTarget: clamp(s.aboutTarget + dy * 0.0006) });
   if (s.zone === "projects" && !s.selected) store.set({ carouselTarget: s.carouselTarget + dy * 0.004 });
 }

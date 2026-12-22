@@ -4,7 +4,13 @@ import { sfx } from "./sound";
 import { reduced } from "./Sk";
 
 // ---------- layout shared by camera and scenes ----------
-export const HALL = { start: 4, length: 50, width: 6, height: 3.4, end: -50 };
+// Measured from the straightened reel frames (see docs/reel-rebuild-spec.md, section 7).
+export const HALL = { start: 3.7, length: 50, width: 6, height: 3.4, end: -50 };
+/** Front facade and the doodle wall (vestibule) just inside it. */
+export const FACADE_Z = 7.5;
+export const VESTIBULE_Z = 4.3;
+/** Hall progress of the outro view: camera between facade and vestibule, looking through the open inner doors. */
+export const OUTRO = -(6.5 - 3.7) / 50;
 export const camZ = (p: number) => HALL.start - p * HALL.length;
 export const DOORS: { room: Room; side: -1 | 1; z: number; label: string }[] = [
   { room: "projects", side: -1, z: -12, label: "PROJECTS" },
@@ -13,10 +19,11 @@ export const DOORS: { room: Room; side: -1 | 1; z: number; label: string }[] = [
   { room: "contact", side: 1, z: -39, label: "CONTACT" },
 ];
 /** Hall progress where the camera stands in front of a door. */
-export const stopFor = (z: number) => (HALL.start - (z + 4.2)) / HALL.length;
-export const STOPS = [0, ...DOORS.map((d) => stopFor(d.z)), 1];
+export const stopFor = (z: number) => (HALL.start - z) / HALL.length;
+export const STOPS = [OUTRO, 0, ...DOORS.map((d) => stopFor(d.z)), 1];
 export const ROOM_X: Record<Room, number> = { projects: 200, experience: 400, about: 600, contact: 800 };
-export const ABOUT_DEPTH = 27;
+/** About room: the camera flies forward on the paper plane; four sections 14 m apart. */
+export const ABOUT_DEPTH = 42;
 
 export const PATHS: Record<Zone, string> = { front: "/", hall: "/", projects: "/projects", experience: "/experience", about: "/about", contact: "/contact" };
 export function roomFromPath(p: string): Room | null {
@@ -29,7 +36,7 @@ export function roomFromPath(p: string): Room | null {
 }
 
 export const HINTS: Record<Zone, string> = {
-  front: "Click the door to come in",
+  front: "Click a door to enter.",
   hall: "Scroll to walk · click a door",
   projects: "Scroll or drag to browse · click a poster",
   experience: "Click a TV to tune in",
