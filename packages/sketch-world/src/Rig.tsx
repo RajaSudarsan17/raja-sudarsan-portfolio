@@ -5,6 +5,7 @@ import { live, store, type Zone } from "./store";
 import { ABOUT_DEPTH, camZ, DOORS, FACADE_Z, HALL, ROOM_X, STOPS } from "./nav";
 import { fog } from "./material";
 import { input } from "./input";
+import { reduced } from "./Sk";
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -62,7 +63,7 @@ export function Rig() {
     live.about += (s.aboutTarget - live.about) * k;
     live.carousel += (s.carouselTarget - live.carousel) * (1 - Math.exp(-5 * dt));
     // posters drift left on their own (about 0.45 poster per second in the reel)
-    if (s.zone === "projects" && !s.selected) live.drift += dt * 0.45;
+    if (s.zone === "projects" && !s.selected && !reduced) live.drift += dt * 0.45;
 
     // ease onto the nearest door stop once the wheel rests
     if (s.zone === "hall" && performance.now() - input.last > 350 && !s.opening) {
@@ -85,7 +86,7 @@ export function Rig() {
       }
       case "hall": {
         hallPose(live.hall, pos, look, mobile);
-        pos.x += px * 0.25; pos.y += Math.sin(t * 0.6) * 0.02 + py * 0.08;
+        pos.x += px * 0.25; pos.y += (reduced ? 0 : Math.sin(t * 0.6) * 0.02) + py * 0.08;
         const d = live.approachDoor;
         if (d && live.approach > 0) {
           const ap = live.approach;

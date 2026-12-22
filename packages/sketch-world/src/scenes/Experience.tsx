@@ -45,7 +45,7 @@ function TV({ i }: { i: number }) {
     g.current.position.lerp(target, k);
     const ry = selected ? 0.12 : (reduced ? 0 : Math.sin(t * 0.4) * 0.35) + (i % 2 ? -0.3 : 0.3);
     g.current.rotation.y += (ry - g.current.rotation.y) * k;
-    g.current.rotation.x += ((selected ? 0 : Math.sin(t * 0.5) * 0.12) - g.current.rotation.x) * k;
+    g.current.rotation.x += ((selected || reduced ? 0 : Math.sin(t * 0.5) * 0.12) - g.current.rotation.x) * k;
   });
   const level = hover || selected ? 1 : 0;
   return (

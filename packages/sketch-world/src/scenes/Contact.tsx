@@ -22,7 +22,7 @@ export const LINKS = [
 const POSTS: [number, number, number, number][] = [[-2.74, 1.0, 1.41, 1.2], [-2.15, -2.5, 1.78, 1.24], [-0.06, 1.5, 1.12, 1.22], [1.98, -2.5, 1.62, 1.22]];
 
 function Signpost({ i }: { i: number }) {
-  const l = LINKS[i], [px, z, y, w] = POSTS[i], x = px * (usePortrait() ? 0.7 : 1);
+  const l = LINKS[i], [px, z, y, w] = POSTS[i], small = usePortrait(), x = px * (small ? 0.7 : 1);
   const tex = useMemo(() => ({ sketch: signTex(l.label, { size: 96, w: 512, h: 150 }), paint: signTex(l.label, { size: 96, w: 512, h: 150, paint: true }) }), [l.label]);
   const { hover, bind } = useHover();
   const g = useRef<THREE.Group>(null!), board = useRef<THREE.Group>(null!);
@@ -34,11 +34,14 @@ function Signpost({ i }: { i: number }) {
     board.current.rotation.z += ((hover ? -tilt * 3 : tilt) - board.current.rotation.z) * k;
   });
   const open = () => { sfx("click"); window.open(l.href, l.href.startsWith("mailto") ? "_self" : "_blank", "noopener"); };
+  const tap = small ? (11.5 - z) * 0.066 : (9 - z) * 0.046; // 44 px at this distance
   const h = w * 0.293, level = hover ? 1 : 0;
   return (
     <group position={[x, 0, z]}>
-      <group ref={g} {...bind} onClick={(e) => { e.stopPropagation(); if (e.delta > 10) return; open(); }}>
-        <Sk geometry={box(0.08, y + 0.3, 0.06)} position={[0, y / 2 - 0.15, 0]} color="#8e5a2b" level={level} />
+      <group ref={g} {...bind} onClick={(e) => { e.stopPropagation(); if (e.delta > 10 || e.nativeEvent.detail > 1) return; open(); }}>
+        {/* unseen tap area, at least 44 px, around the board */}
+        <mesh visible={false} geometry={plane(Math.max(w, tap), Math.max(h, tap))} position={[0, y, 0.04]} />
+        <Sk exact geometry={box(0.08, y + 0.3, 0.06)} position={[0, y / 2 - 0.15, 0]} color="#8e5a2b" level={level} />
         <group ref={board} position={[0, y, 0.05]} name={`m:${l.label}`}><Cut art={tex} w={w} h={h} level={level} /></group>
       </group>
     </group>

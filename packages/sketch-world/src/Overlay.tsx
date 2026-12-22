@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { experiences, profile, projects } from "@raja/shared";
 import { store, useStore, type Room } from "./store";
-import { DOORS, exitRoom, goTo, openFront } from "./nav";
+import { DOORS, exitRoom, goTo, HINTS, openFront } from "./nav";
 import { channels } from "./scenes/Experience";
 import { LINKS } from "./scenes/Contact";
 import { sfx } from "./sound";
@@ -58,8 +58,30 @@ function deckle(seed: number) {
   return `polygon(${pts.join(", ")})`;
 }
 
+/** Focus moves into an open card, Tab stays inside it, and focus returns to the opener on close. */
+function useDialog(open: boolean) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    ref.current?.focus({ preventScroll: true });
+    return () => { if (opener?.isConnected) opener.focus({ preventScroll: true }); };
+  }, [open]);
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== "Tab") return;
+    const all = ref.current!.querySelectorAll<HTMLElement>("a, button");
+    const edge = e.shiftKey ? all[0] : all[all.length - 1], at = document.activeElement;
+    if (at === edge || (e.shiftKey && at === ref.current)) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); }
+  };
+  return { ref, onKeyDown, tabIndex: -1, role: "dialog", "aria-modal": true };
+}
+
+/** Click outside closes; the second half of a double click that opened the card does not. */
+const outside = (close: () => void) => (e: { detail: number }) => { if (e.detail < 2) close(); };
+
 function DetailCard() {
   const sel = useStore((s) => s.selected);
+  const dialog = useDialog(!!sel);
   const clip = useMemo(() => deckle(3), []);
   if (!sel) return null;
   let kicker = "", title = "", meta = "", body = "", points: string[] = [], chips: string[] = [], href = "";
@@ -74,8 +96,8 @@ function DetailCard() {
     kicker = p.kicker; title = p.name; meta = p.year; body = p.summary; points = p.points.slice(0, 3); href = p.href;
   }
   return (
-    <div className="sw-card-wrap" onClick={() => store.set({ selected: null })}>
-      <article className={`sw-card sw-detail ${sel.kind}`} style={{ clipPath: clip }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
+    <div className="sw-card-wrap" onClick={outside(() => store.set({ selected: null }))}>
+      <article {...dialog} className={`sw-card sw-detail ${sel.kind}`} style={{ clipPath: clip }} onClick={(e) => e.stopPropagation()} aria-label={title}>
         <button className="sw-x" aria-label="Close" onClick={() => store.set({ selected: null })}>×</button>
         <p className="sw-kicker">{kicker}</p>
         <h2>{title}</h2>
@@ -83,7 +105,7 @@ function DetailCard() {
         {body && <p className="sw-body">{body}</p>}
         <ul>{points.map((t, i) => <li key={i}>{t}</li>)}</ul>
         {chips.length > 0 && <div className="sw-chips">{chips.map((c) => <span key={c}>{c}</span>)}</div>}
-        {href && <a className="sw-open" href={href} target="_blank" rel="noopener noreferrer">Open link ↗</a>}
+        {href && <a className="sw-open" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Open link: ${title} (opens in a new tab)`}>Open link ↗</a>}
       </article>
     </div>
   );
@@ -104,6 +126,8 @@ const NAMES: Record<Room, string> = { projects: "Projects", experience: "Experie
 
 export function Hud({ onClassic }: { onClassic: () => void }) {
   const s = useStore((x) => x);
+  const dialog = useDialog(s.menu);
+  const here = (z: string) => (s.zone === z ? "·  you are here" : "");
   const inRoom = s.zone !== "front" && s.zone !== "hall";
   return (
     <>
@@ -123,22 +147,22 @@ export function Hud({ onClassic }: { onClassic: () => void }) {
       {s.ready && !s.selected && (
         <div className="sw-hint" aria-live="polite">
           {s.zone === "projects" ? (
-            <label><input type="checkbox" checked={s.inspect} onChange={(e) => store.set({ inspect: e.target.checked })} /> <b>ART CRITIC</b> <span>Click project to inspect</span></label>
+            <label><input type="checkbox" checked={s.inspect} onChange={(e) => store.set({ inspect: e.target.checked })} /> <b>ART CRITIC</b> <span>{HINTS.projects}</span></label>
           ) : (
             <><b>{s.zone === "front" || s.zone === "hall" ? "EXPLORER" : NAMES[s.zone as Room].toUpperCase()}</b> <span>{s.hint}{s.zone === "front" ? ` Audio is currently [ ${s.muted ? "OFF" : "ON"} ]` : ""}</span></>
           )}
         </div>
       )}
       {s.menu && (
-        <div className="sw-card-wrap" onClick={() => store.set({ menu: false })}>
-          <nav className="sw-card sw-menu" style={{ clipPath: deckle(9) }} onClick={(e) => e.stopPropagation()} aria-label="Menu">
+        <div className="sw-card-wrap" onClick={outside(() => store.set({ menu: false }))}>
+          <nav {...dialog} className="sw-card sw-menu" style={{ clipPath: deckle(9) }} onClick={(e) => e.stopPropagation()} aria-label="Menu">
             <button className="sw-x" aria-label="Close menu" onClick={() => store.set({ menu: false })}>×</button>
             <p className="sw-kicker">Raja Sudarsan · sketchbook</p>
             <h2>Where to?</h2>
             <ul className="sw-rooms">
-              <li><button onClick={() => { store.set({ menu: false }); if (s.zone === "front") openFront(); else goTo("hall"); }}>Hallway {s.zone === "hall" ? "·  you are here" : ""}</button></li>
+              <li><button aria-current={s.zone === "hall" ? "page" : undefined} onClick={() => { store.set({ menu: false }); if (s.zone === "front") openFront(); else goTo("hall"); }}>Hallway {here("hall")}</button></li>
               {DOORS.map((d) => (
-                <li key={d.room}><button onClick={() => { store.set({ menu: false }); goTo(d.room); }}>{NAMES[d.room]} {s.visited.includes(d.room) ? "✓" : ""}</button></li>
+                <li key={d.room}><button aria-current={s.zone === d.room ? "page" : undefined} onClick={() => { store.set({ menu: false }); goTo(d.room); }}>{NAMES[d.room]} {s.visited.includes(d.room) && <span role="img" aria-label="visited">✓</span>} {here(d.room)}</button></li>
               ))}
             </ul>
             <div className="sw-chips">
@@ -165,7 +189,7 @@ function A11yNav({ onClassic }: { onClassic: () => void }) {
       {zone === "hall" && DOORS.map((d) => <button key={d.room} onClick={() => goTo(d.room)}>Open the {NAMES[d.room]} door</button>)}
       {zone === "projects" && projects.map((p, i) => <button key={p.name} onClick={() => store.set({ selected: { kind: "project", index: i } })}>Inspect {p.name}</button>)}
       {zone === "experience" && channels.map((c, i) => <button key={c.title} onClick={() => store.set({ selected: { kind: "job", index: i } })}>Tune in to {c.title}</button>)}
-      {zone === "contact" && LINKS.map((l) => <a key={l.label} href={l.href} target={l.href.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer">{l.label}</a>)}
+      {zone === "contact" && LINKS.map((l) => <a key={l.label} href={l.href} target={l.href.startsWith("mailto") ? undefined : "_blank"} aria-label={l.href.startsWith("mailto") ? undefined : `${l.label} (opens in a new tab)`} rel="noopener noreferrer">{l.label}</a>)}
     </nav>
   );
 }

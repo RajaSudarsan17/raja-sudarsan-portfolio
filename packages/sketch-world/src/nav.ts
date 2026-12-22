@@ -35,13 +35,17 @@ export function roomFromPath(p: string): Room | null {
   return null;
 }
 
+/** Touch screens get "tap" and "swipe" in the hints. */
+export const touch = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+const CLICK = touch ? "Tap" : "Click", SCROLL = touch ? "Swipe" : "Scroll";
+
 export const HINTS: Record<Zone, string> = {
-  front: "Click a door to enter.",
-  hall: "Scroll to walk · click a door",
-  projects: "Scroll or drag to browse · click a poster",
-  experience: "Click a TV to tune in",
-  about: "Scroll to fly on",
-  contact: "Click a sign to get in touch",
+  front: `${CLICK} a door to enter.`,
+  hall: `${SCROLL} to walk · ${CLICK.toLowerCase()} a door`,
+  projects: `${CLICK} project to inspect`,
+  experience: `${CLICK} a TV to tune in`,
+  about: `${SCROLL} to fly on`,
+  contact: `${CLICK} a sign to get in touch`,
 };
 
 const TITLES: Record<Zone, string> = {
@@ -54,6 +58,12 @@ const TITLES: Record<Zone, string> = {
 };
 
 let busy = false;
+/** Browser back or forward pressed during a transition: caught up with as soon as it ends. */
+let popped = false;
+function settle() {
+  busy = false;
+  if (popped) { popped = false; onPop(); }
+}
 
 function setZone(zone: Zone, push = true) {
   const s = store.get();
@@ -86,7 +96,7 @@ export async function openFront() {
   live.hall = 0;
   store.set({ hallTarget: 0, hall: 0 });
   setZone("hall");
-  busy = false;
+  settle();
 }
 
 export async function enterRoom(room: Room, { animate = true } = {}) {
@@ -113,7 +123,7 @@ export async function enterRoom(room: Room, { animate = true } = {}) {
   setZone(room);
   await wait(80);
   flash(false);
-  busy = false;
+  settle();
 }
 
 export async function exitRoom({ push = true } = {}) {
@@ -132,7 +142,7 @@ export async function exitRoom({ push = true } = {}) {
   setZone("hall", push);
   await wait(80);
   flash(false);
-  busy = false;
+  settle();
 }
 
 /** Jump straight in (deep link, menu). */
@@ -145,16 +155,19 @@ export async function goTo(zone: Zone) {
   await enterRoom(zone, { animate: false });
 }
 
+function onPop() {
+  if (busy) { popped = true; return; }
+  const room = roomFromPath(location.pathname);
+  const z = store.get().zone;
+  store.set({ menu: false });
+  if (!room && z !== "hall" && z !== "front") exitRoom({ push: false });
+  else if (room && room !== z) {
+    if (z !== "hall" && z !== "front") exitRoom({ push: false }).then(() => enterRoom(room, { animate: false }));
+    else { if (z === "front") { store.set({ frontOpen: true }); live.frontT = 1; live.heroFar = 0; } enterRoom(room, { animate: false }); }
+  }
+}
+
 export function initHistory() {
-  const onPop = () => {
-    const room = roomFromPath(location.pathname);
-    const z = store.get().zone;
-    if (!room && z !== "hall" && z !== "front") exitRoom({ push: false });
-    else if (room && room !== z) {
-      if (z !== "hall" && z !== "front") exitRoom({ push: false }).then(() => enterRoom(room, { animate: false }));
-      else { if (z === "front") { store.set({ frontOpen: true }); live.frontT = 1; live.heroFar = 0; } enterRoom(room, { animate: false }); }
-    }
-  };
   addEventListener("popstate", onPop);
   return () => removeEventListener("popstate", onPop);
 }

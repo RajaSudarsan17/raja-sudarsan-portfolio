@@ -8,11 +8,15 @@ import { sfx } from "./sound";
 export const INK = inkLine();
 const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const noRay = () => {};
+
 type MeshProps = {
   geometry: THREE.BufferGeometry;
   /** target paint level 0..1 (damped inside). */
   level?: number;
   outline?: boolean | number;
+  /** Clicks must land on the mesh itself; by default anything within 1 m of an outline counts. */
+  exact?: boolean;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
@@ -24,7 +28,7 @@ type MeshProps = {
 } & SketchOpts;
 
 /** A mesh drawn in pencil that paints itself when `paint` rises. */
-export function Sk({ geometry, level = 0, outline = true, position, rotation, scale, onClick, onPointerOver, onPointerOut, name, renderOrder, ...mat }: MeshProps) {
+export function Sk({ geometry, level = 0, outline = true, exact, position, rotation, scale, onClick, onPointerOver, onPointerOut, name, renderOrder, ...mat }: MeshProps) {
   const material = useMemo(() => sketchMaterial(mat), // eslint-disable-line react-hooks/exhaustive-deps
     [mat.sketch, mat.paint, mat.color, mat.base, mat.opacity, mat.hatch, mat.tint, mat.cut, mat.repeat?.[0], mat.repeat?.[1]]);
   const edges = useMemo(() => (outline ? new THREE.EdgesGeometry(geometry, typeof outline === "number" ? outline : 28) : null), [geometry, outline]);
@@ -40,7 +44,7 @@ export function Sk({ geometry, level = 0, outline = true, position, rotation, sc
   return (
     <group position={position} rotation={rotation} scale={scale} name={name}>
       <mesh geometry={geometry} material={material} onClick={onClick} onPointerOver={onPointerOver} onPointerOut={onPointerOut} renderOrder={renderOrder} />
-      {edges && <lineSegments geometry={edges} material={INK} />}
+      {edges && <lineSegments geometry={edges} material={INK} {...(exact && { raycast: noRay })} />}
     </group>
   );
 }
@@ -85,6 +89,8 @@ export const usePortrait = () => useThree((s) => s.size.width / s.size.height < 
 /** Hover state with pointer cursor and a soft pencil sound. */
 export function useHover(enabled = true) {
   const [hover, setHover] = useState(false);
+  // switched off while hovered (door opened, TV picked): let go of the hover and the pointer cursor
+  useEffect(() => { if (!enabled) setHover(false); }, [enabled]);
   useEffect(() => () => { if (hover) document.body.style.cursor = ""; }, [hover]);
   return {
     hover,
