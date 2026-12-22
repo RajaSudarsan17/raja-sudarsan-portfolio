@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Download, X } from "lucide-react";
-import { Card, Depth, ErrorBoundary, Scramble, profile, projects, routes, stats, useInView } from "@raja/shared";
+import { Card, Depth, ErrorBoundary, Scramble, hasFastGraphics, profile, projects, routes, stats, useInView } from "@raja/shared";
 import { useRouter } from "../router";
 
 // 3D career island: own lazy chunk (three + r3f + island model). Fixed background; interactive at the last section.
@@ -20,15 +20,16 @@ export function Home() {
   const [ready, setReady] = useState(false);
 
   // Start the heavy 3D download only after the first paint and an idle moment.
+  // Without a graphics card it waits until its own section is on screen.
   useEffect(() => {
-    const go = () => setReady(true);
+    const go = () => { if (hasFastGraphics()) setReady(true); };
     const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
     const id = ric ? ric(go, { timeout: 2500 }) : window.setTimeout(go, 1200);
     return () => { if (!ric) clearTimeout(id); };
   }, []);
   const chapter = chapters.find((c) => c.path === selected) ?? null;
 
-  useEffect(() => { if (!inView) setSelected(null); }, [inView]);
+  useEffect(() => { if (!inView) setSelected(null); else if (scrollY > 0) setReady(true); }, [inView]);
 
   // The island is a fixed background until the world section arrives (bg 1 -> 0),
   // then it flattens as you scroll through that section (flat 0 -> 1).

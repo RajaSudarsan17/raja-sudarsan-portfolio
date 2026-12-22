@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { motion } from "motion/react";
-import { pathToKey, swarmThemes } from "@raja/shared";
+import { hasWebGL, pathToKey, swarmThemes } from "@raja/shared";
 import { RouterProvider, useRouter } from "./router";
 import { Header } from "./sections/Header";
 import { Home } from "./sections/Home";
@@ -13,15 +13,6 @@ import { NextPage } from "./sections/NextPage";
 
 // Swarm is a shared micro-frontend: one lazy chunk, re-themed per page.
 const Swarm = lazy(() => import("@raja/shared/swarm"));
-
-function canWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
 
 const pages: Record<string, () => React.ReactElement> = {
   "/about": About,
@@ -61,7 +52,7 @@ function Shell({ onWorld }: { onWorld: () => void }) {
       <Suspense fallback={null}>
         <Swarm key={key} agents={swarmThemes[key]} />
       </Suspense>
-      {canWebGL() && (
+      {hasWebGL() && (
         <button onClick={onWorld} className="fixed bottom-5 left-5 z-[60] label bg-accent text-black px-4 py-3 rounded-full shadow-lg">
           Open the sketchbook world
         </button>

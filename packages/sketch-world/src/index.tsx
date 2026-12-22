@@ -20,7 +20,13 @@ import "./world.css";
 const ROOMS = [["projects", Projects], ["experience", Experience], ["about", About], ["contact", Contact]] as const;
 
 function Scenes({ onMounted }: { onMounted: () => void }) {
-  useEffect(onMounted, [onMounted]);
+  // the hallway is built one task after the facade, so neither blocks for long
+  const [hall, setHall] = useState(false);
+  useEffect(() => {
+    if (hall) { onMounted(); return; }
+    const t = setTimeout(() => setHall(true), 0);
+    return () => clearTimeout(t);
+  }, [hall, onMounted]);
   const zone = useStore((s) => s.zone);
   const gl = useThree((s) => s.gl);
   const ready = useStore((s) => s.ready);
@@ -43,7 +49,7 @@ function Scenes({ onMounted }: { onMounted: () => void }) {
       <Rig />
       <group visible={house}>
         <group visible={zone === "front" || nearFacade}><Front /></group>
-        <group visible={zone === "hall" || frontOpen || !ready}><Hall /></group>
+        <group visible={zone === "hall" || frontOpen || !ready}>{hall && <Hall />}</group>
       </group>
       {ROOMS.map(([room, Scene], i) => (i < built || zone === room) && <group key={room} visible={zone === room}><Scene /></group>)}
     </>
@@ -94,6 +100,7 @@ export default function SketchWorld({ onClassic }: { onClassic: () => void }) {
   useEffect(() => {
     if (!canvasReady) return;
     setProgress(1);
+    sessionStorage.removeItem("retry");
     store.set({ ready: true, hint: HINTS[store.get().zone] });
     const room = roomFromPath(location.pathname);
     if (room) goTo(room);
@@ -129,6 +136,7 @@ export default function SketchWorld({ onClassic }: { onClassic: () => void }) {
           camera={{ fov: 50, near: 0.1, far: 140, position: [0, 1.7, 14.5] }}
           gl={makeRenderer}
           onCreated={({ gl, camera, scene }) => { gl.setClearColor("#f7f4ec"); if (import.meta.env.DEV) import("./debug").then((m) => m.exposeDebug({ gl, camera, scene })); setGl({ gl, scene, camera }); }}
+          role="img"
           aria-label="Raja Sudarsan's sketchbook portfolio, an interactive 3D house"
         >
           {assetsReady && <Scenes onMounted={onMounted} />}

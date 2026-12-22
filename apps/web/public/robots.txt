@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raja-sudarsan-portfolio.vercel.app/sitemap.xml

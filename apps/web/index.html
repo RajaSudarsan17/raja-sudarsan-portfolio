@@ -10,10 +10,20 @@
     <meta property="og:description" content="Full-stack MERN developer with a data analyst's toolkit. React, Node.js, MongoDB, SQL, Power BI." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 24V8h8a5 5 0 010 10h-8M16 18l7 6' fill='none' stroke='%23c8ff3d' stroke-width='3'/%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /></noscript>
+    <script>
+      // A dropped download must not leave the visitor on an empty loader: retry twice, then offer the plain links.
+      (function () {
+        function failed() {
+          var n = 3;
+          try { n = +sessionStorage.getItem("retry") || 0; sessionStorage.setItem("retry", n + 1); } catch (e) {}
+          if (n < 2) return location.reload();
+          var p = document.querySelector("#boot p");
+          if (p) p.innerHTML = 'The page could not load. <a href="/">Try again</a> or open the <a href="/Raja_Sudarsan_Resume.pdf">resume</a>.';
+        }
+        addEventListener("error", function (e) { if (e.target && e.target.tagName === "SCRIPT" && e.target.type === "module") failed(); }, true);
+        addEventListener("vite:preloadError", function (e) { e.preventDefault(); failed(); });
+      })();
+    </script>
   </head>
   <body>
     <!-- Paper loader before any script arrives, so the 3D view never flashes the dark text theme -->
